@@ -4,13 +4,12 @@ process.env.NODE_ENV = "test";
 
 process.env.JWT_SECRET = "test-only-jwt-secret";
 
-process.env.JWT_REFRESH_SECRET =
-  "magia_das_velas_refresh_456";
+process.env.JWT_REFRESH_SECRET = "test-only-refresh-secret";
 
 process.env.DB_HOST = "localhost";
 process.env.DB_PORT = "3307";
 process.env.DB_USER = "root";
-process.env.DB_PASSWORD = "root123";
+process.env.DB_PASSWORD = "test-only-db-password";
 process.env.DB_NAME = "magia_das_velas";
 
 process.env.FRONTEND_URL = "http://localhost:5173";
@@ -18,8 +17,7 @@ process.env.APP_URL = "http://localhost:5173";
 
 process.env.MERCADO_PAGO_ACCESS_TOKEN = "test-only-mercado-pago-token";
 
-process.env.MERCADO_PAGO_WEBHOOK_SECRET =
-  "test_webhook_secret";
+process.env.MERCADO_PAGO_WEBHOOK_SECRET = "test-only-webhook-secret";
 
 export const mockQuery = jest.fn(async () => [
   {

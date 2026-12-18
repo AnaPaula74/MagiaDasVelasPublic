@@ -209,7 +209,7 @@ PORT=3000
 DB_HOST=localhost
 DB_PORT=3307
 DB_USER=root
-DB_PASSWORD=root123
+DB_PASSWORD=change_me
 DB_NAME=magia_das_velas
 
 JWT_SECRET=change_me
