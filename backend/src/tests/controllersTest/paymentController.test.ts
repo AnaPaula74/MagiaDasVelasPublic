@@ -168,7 +168,7 @@ describe("PaymentController", () => {
     const requestId = "request-test-123";
     const ts = "1710000000";
     const dataId = "123456";
-    const secret = "test_webhook_secret";
+    const secret = "test-only-webhook-secret";
 
     const signature = createMercadoPagoSignature({
       dataId,
@@ -316,7 +316,7 @@ describe("PaymentController", () => {
     const requestId = "request-test-123";
     const ts = "1710000000";
     const dataId = "123456";
-    const secret = "test_webhook_secret";
+    const secret = "test-only-webhook-secret";
 
     const signature = createMercadoPagoSignature({
       dataId,
