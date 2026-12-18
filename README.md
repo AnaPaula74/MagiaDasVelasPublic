@@ -1,88 +1,188 @@
 # Magia das Velas
 
-> Plataforma digital full-stack para uma marca de velas artesanais: menu institucional, catálogo, páginas de produto (PDP), e-commerce e gestão da operação.
+> Full-stack digital platform for a handcrafted candle business: institutional menu, catalogue, product detail pages (PDP), e-commerce checkout and operational management.
 
 [![CI](https://github.com/AnaPaula74/MagiaDasVelasPublic/actions/workflows/ci.yml/badge.svg)](https://github.com/AnaPaula74/MagiaDasVelasPublic/actions/workflows/ci.yml)
 
-## Experiência visual
+## Executive summary
 
-As imagens abaixo são capturas reais do sistema durante a validação. Elas mostram a experiência desktop e mobile, sem mockups ou imagens genéricas.
+Magia das Velas connects the customer journey and the store operation in one system. The public experience covers navigation, categories, product discovery, PDP, cart and pickup checkout. The protected operation area covers catalogue, categories, inventory, low-stock alerts, orders, reports, finance, store content and point of sale (POS).
 
-### Home e menu
+This repository is a public portfolio presentation. It contains source code and fictitious examples only; production credentials, customer data, logs and uploaded files are intentionally excluded.
 
-| Desktop | Mobile |
+## Product tour
+
+These are real captures from the running interface used during validation.
+
+### Menu, home and catalogue
+
+| Home desktop | Home mobile |
 | --- | --- |
-| ![Home desktop](docs/images/home-desktop.png) | ![Home mobile](docs/images/home-mobile.png) |
+| ![Magia das Velas home on desktop](docs/images/home-desktop.png) | ![Magia das Velas home on mobile](docs/images/home-mobile.png) |
 
-### Catálogo e e-commerce
-
-| Catálogo desktop | Catálogo mobile |
+| Catalogue desktop | Catalogue mobile |
 | --- | --- |
-| ![Catálogo desktop](docs/images/catalog-desktop.png) | ![Catálogo mobile](docs/images/catalog-mobile.png) |
+| ![Product catalogue on desktop](docs/images/catalog-desktop.png) | ![Product catalogue on mobile](docs/images/catalog-mobile.png) |
 
-### Página de produto (PDP)
+### PDP, cart and checkout
 
-![Página de detalhe do produto](docs/images/pdp-desktop.png)
+![Product detail page](docs/images/pdp-desktop.png)
 
-### Carrinho e conversão
-
-| Carrinho desktop | Carrinho mobile |
+| Cart desktop | Cart mobile |
 | --- | --- |
-| ![Carrinho desktop](docs/images/cart-desktop.png) | ![Carrinho mobile](docs/images/cart-mobile.png) |
+| ![Cart on desktop](docs/images/cart-desktop.png) | ![Cart on mobile](docs/images/cart-mobile.png) |
 
-### Gestão administrativa
+### Admin operation
 
-| Dashboard | Produtos | Categorias |
+| Dashboard | Products | Categories |
 | --- | --- | --- |
-| ![Dashboard administrativo](docs/images/admin-dashboard-mobile.png) | ![Gestão de produtos](docs/images/admin-products-mobile.png) | ![Gestão de categorias](docs/images/admin-categories-mobile.png) |
+| ![Admin dashboard](docs/images/admin-dashboard-mobile.png) | ![Admin products](docs/images/admin-products-mobile.png) | ![Admin categories](docs/images/admin-categories-mobile.png) |
 
-| Pedidos | Estoque baixo | Precificação |
+| Orders | Low stock | Pricing |
 | --- | --- | --- |
-| ![Pedidos administrativos](docs/images/admin-orders-mobile.png) | ![Alertas de estoque](docs/images/admin-stock-mobile.png) | ![Simulador de preços](docs/images/admin-pricing-mobile.png) |
+| ![Admin orders](docs/images/admin-orders-mobile.png) | ![Low stock alerts](docs/images/admin-stock-mobile.png) | ![Pricing simulator](docs/images/admin-pricing-mobile.png) |
 
-### Produtos ilustrativos para o portfólio
+### Illustrative catalogue photography
 
-As imagens abaixo foram geradas por IA para apresentar a interface do catálogo quando não há fotos comerciais autorizadas disponíveis. Elas são ilustrativas e não representam estoque, preço ou produto real.
+These three images were generated with AI for portfolio presentation when commercial product photography is unavailable. They are illustrative assets only and do not represent real inventory, prices or customer data.
 
-| Vela âmbar | Cerâmica botânica | Pilar artesanal |
+| Amber jar | Botanical ceramic | Hand-painted pillar |
 | --- | --- | --- |
-| ![Vela âmbar ilustrativa](docs/images/product-ai-amber.png) | ![Vela cerâmica ilustrativa](docs/images/product-ai-ceramic.png) | ![Vela pilar ilustrativa](docs/images/product-ai-pillar.png) |
+| ![Illustrative amber candle](docs/images/product-ai-amber.png) | ![Illustrative ceramic candle](docs/images/product-ai-ceramic.png) | ![Illustrative pillar candle](docs/images/product-ai-pillar.png) |
 
-## O que o projeto resolve
+## Functional scope
 
-A plataforma conecta descoberta de produtos, compra e operação interna em uma única solução. O cliente navega pelas categorias, consulta detalhes, monta o carrinho e confirma pedidos para retirada; a equipe administra catálogo, estoque, pedidos, financeiro e PDV.
+### Customer experience
 
-## Funcionalidades
+- institutional menu with home, about and contact content;
+- category browsing, search, pagination and product fallback images;
+- PDP with pricing, stock state, reviews and structured metadata;
+- registration, login, password reset and session expiration handling;
+- saved addresses and wishlist;
+- cart quantity changes, stock validation and removal recovery;
+- pickup checkout at the store and delivery quotation through WhatsApp;
+- order details, payment status and public order lookup;
+- responsive layouts for desktop, tablet and mobile.
 
-- menu institucional e navegação responsiva;
-- catálogo com categorias, busca e PDP;
-- carrinho, checkout e acompanhamento de pedidos;
-- retirada na loja e cotação de entrega via WhatsApp;
-- autenticação, endereços, favoritos e avaliações;
-- painel administrativo, estoque, relatórios, financeiro e PDV;
-- integração preparada para Mercado Pago;
-- API Node.js/TypeScript com migrations MySQL e testes automatizados.
+### Store operation
 
-## Arquitetura
+- authenticated admin and cashier access using role checks;
+- product and category CRUD with image upload validation;
+- stock levels, low-stock alerts and stock movement history;
+- order status management and order details;
+- dashboard, sales reports, profit simulation and finance views;
+- point-of-sale sales, custom orders and split payments;
+- editable store content and customer reviews moderation.
+
+### Integrations
+
+- Mercado Pago payment and webhook flows;
+- InfinitePay checkout/webhook support where configured;
+- SMTP integration for transactional messages;
+- WhatsApp handoff for delivery and support;
+- MySQL as the source of truth for users, catalogue, cart, orders, payments and audit data.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  Browser[React + Vite] -->|HTTPS JSON| API[Express + TypeScript]
+  Browser[React + Vite frontend] -->|HTTPS JSON /api/v1| API[Express + TypeScript API]
   API --> DB[(MySQL)]
   API --> MP[Mercado Pago]
-  Browser --> WA[WhatsApp]
+  API --> SMTP[SMTP provider]
+  Browser --> WA[WhatsApp support]
 ```
 
 ```text
-frontend/       React, TypeScript, Vite, Tailwind e React Router
-backend/        Express, TypeScript, MySQL, Jest e Swagger
-docs/images/    Capturas reais da interface
-.github/        CI para build, lint e testes
+MagiaDasVelasPublic/
+├── frontend/              React + TypeScript + Vite application
+│   ├── src/components/    reusable UI and SEO components
+│   ├── src/pages/         customer, authentication and admin screens
+│   ├── src/services/      typed API service modules
+│   ├── src/context/       auth, cart and toast state
+│   └── public/            static assets and SPA fallbacks
+├── backend/               Express + TypeScript API
+│   ├── src/controllers/   HTTP orchestration
+│   ├── src/services/      business rules and transactions
+│   ├── src/repositories/  SQL persistence layer
+│   ├── src/routes/        versioned route composition
+│   ├── src/validators/    Zod input schemas
+│   ├── src/middlewares/   auth, roles, validation, upload and errors
+│   ├── src/database/      migrations, seeds and transaction helpers
+│   └── src/tests/         controller, service, route, middleware and validator tests
+├── docs/images/           real UI captures and labelled portfolio assets
+└── .github/workflows/     pull-request CI
 ```
 
-## Como executar
+### Request and checkout flow
 
-Requisitos: Node.js 20+, npm e MySQL 8+.
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant F as Frontend
+  participant A as API
+  participant D as MySQL
+  participant P as Payment provider
+  C->>F: Browse category and PDP
+  F->>A: Fetch products and stock
+  A->>D: Read catalogue
+  C->>F: Confirm pickup checkout
+  F->>A: Submit expected items, total and checkout key
+  A->>D: Revalidate stock and total in a transaction
+  A->>P: Create or resume payment idempotently
+  P-->>A: Payment status/webhook
+  A-->>F: Order and payment state
+```
+
+## Backend API
+
+The API is versioned under `/api/v1`. Swagger documentation is served at `/api-docs` when the backend is running.
+
+| Domain | Prefix | Responsibility |
+| --- | --- | --- |
+| Authentication | `/auth` | register, login, refresh, logout and password reset |
+| Users and addresses | `/users`, `/addresses` | profile and saved delivery data |
+| Catalogue | `/products`, `/categories`, `/reviews` | browsing, administration and reviews |
+| Shopping | `/cart`, `/wishlist` | authenticated cart and saved products |
+| Orders | `/orders`, `/public-orders` | checkout, status and public lookup |
+| Payments | `/payments` | Pix, checkout links, status and webhooks |
+| Store operation | `/dashboard`, `/finance`, `/stock`, `/pos` | metrics, inventory and sales |
+| Content | `/store-content` | editable public store content |
+
+The root endpoint returns service metadata and `/health` is available for provider health checks.
+
+## Security and data protection
+
+- Helmet security headers and a restrictive content-security policy baseline.
+- CORS allow-list with explicit frontend URLs and controlled Vercel previews.
+- Global rate limiting plus a stricter login limiter.
+- JWT access tokens with refresh-token rotation and server-side token hashes.
+- Role-based authorization for admin and cashier capabilities.
+- Zod validation at request boundaries.
+- Server-side price, stock and total validation; client values are never trusted for checkout.
+- Transactional order creation and idempotency keys to prevent duplicate checkout attempts.
+- Row locking for payment resume/concurrency protection.
+- Mercado Pago webhook signature validation.
+- Parameterized MySQL queries through repositories.
+- Upload size/type validation and static upload isolation.
+- Audit events for authentication, role denial, payments and webhooks.
+- `.env`, logs, uploads, build artefacts and dependencies excluded from Git.
+
+Production requirements: use long random JWT secrets, managed secret storage, HTTPS, restricted database access, sandbox payment credentials first, backups and a documented migration/rollback procedure.
+
+## Data model and migrations
+
+The schema evolves through ordered SQL migrations for users, categories, products, addresses, cart items, orders, order items, payments, reviews, wishlist, audit logs, password resets, refresh tokens, POS, store content, inventory, finance, public orders and preserved sales. Migration execution is recorded in `schema_migrations`.
+
+```bash
+cd backend
+npm run db:migrate
+npm run db:seed       # only for a new development database
+```
+
+## Local development
+
+Requirements: Node.js 20+, npm and MySQL 8+ (or a compatible managed instance).
 
 ```bash
 git clone https://github.com/AnaPaula74/MagiaDasVelasPublic.git
@@ -94,7 +194,7 @@ npm run db:seed
 npm run dev
 ```
 
-Em outro terminal:
+In another terminal:
 
 ```bash
 cd frontend
@@ -103,25 +203,72 @@ npm ci
 npm run dev
 ```
 
-## Validação
+Frontend defaults to Vite's local server. Set `VITE_API_URL` to the backend API prefix, for example `http://localhost:3000/api/v1`.
+
+## Environment variables
+
+The complete templates live in `backend/.env.example` and `frontend/.env.example`.
+
+Backend groups:
+
+- server: `PORT`;
+- database: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`;
+- mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`;
+- authentication: `JWT_SECRET`, `JWT_REFRESH_SECRET`;
+- payments: `MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_SECRET`, `INFINITEPAY_HANDLE`;
+- public URLs/CORS: `FRONTEND_URL`, `FRONTEND_URLS`, `APP_URL`, `API_PUBLIC_URL`.
+
+Frontend variables:
+
+- `VITE_API_URL` — API base URL including `/api/v1`;
+- `VITE_SITE_URL` — canonical public site URL.
+
+Do not place production values in Markdown, source code, commits or frontend variables unless they are explicitly public.
+
+## Tests and CI
 
 ```bash
-cd frontend && npm run build && npm run lint
-cd ../backend && npm run build && npm test -- --runInBand
+cd frontend
+npm run build
+npm run lint
+
+cd ../backend
+npm run build
+npm test -- --runInBand
 ```
 
-O GitHub Actions executa esses checks em Pull Requests e na `main`.
+The workflow in `.github/workflows/ci.yml` installs from lockfiles and runs frontend build/lint plus backend build/tests on pull requests and pushes to `main`.
 
-## Deploy
+## Deployment model
 
-O frontend está preparado para Vercel em `frontend/`. O backend deve rodar como serviço Node persistente em Render ou Railway, conectado a MySQL gerenciado. Configure `VITE_API_URL`, URLs públicas, CORS, segredos JWT e Mercado Pago no painel do provedor. Nunca publique `.env`, logs, uploads ou credenciais.
+- Frontend: Vercel, root directory `frontend`, build `npm run build`, output `dist`.
+- Backend: Render/Railway Web Service, root directory `backend`, build `npm ci && npm run build`, start `npm start`.
+- Database: managed MySQL with private credentials and backups.
+- Payments: Mercado Pago sandbox first, then production credentials and signed webhook URL.
 
-## Engenharia em destaque
+Deploy the backend and database first, run migrations once, configure the frontend `VITE_API_URL`, then validate authentication, catalogue, cart, checkout, webhook, admin and mobile flows.
 
-- totais, estoque e transições de pedido são validados no backend;
-- checkout utiliza idempotência para suportar retries;
-- migrations tornam a evolução do banco reproduzível;
-- rotas protegidas aplicam autenticação e autorização por papel;
-- lazy loading, fallback de imagens e layout responsivo melhoram a experiência em dispositivos menores.
+## Engineering decisions and trade-offs
 
-Consulte [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e [README.pt-BR.md](README.pt-BR.md).
+- Separate packages permit independent frontend/backend deploys while keeping contracts reviewable together.
+- Repository/service/controller layers keep HTTP concerns separate from business rules and persistence.
+- Explicit migrations favour reproducibility over automatic schema mutation.
+- Client-side lazy loading and image fallbacks favour perceived performance and resilience.
+- Pickup is deterministic; delivery remains a WhatsApp quote because regional pricing/coverage is negotiated.
+
+## Known limitations and roadmap
+
+- Production dependency audit still needs a dedicated major-upgrade PR for the remaining React Router/Vite and runtime advisories.
+- No production URL or live payment credentials are included in this portfolio repository.
+- End-to-end tests against disposable MySQL and payment sandbox are a future improvement.
+- Observability dashboards, backup drills and rollback runbooks should be added before production approval.
+
+## Contribution workflow
+
+Use `feat/*`, `fix/*`, `docs/*`, `test/*`, `chore/*` or `security/*` branches. Use Conventional Commits, run the local checks, and open a Pull Request to `main`. Direct pushes and force pushes to `main` are blocked by repository protection.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [README.pt-BR.md](README.pt-BR.md).
+
+## Author and licence
+
+Built by Ana Paula as a portfolio project. See [LICENSE](LICENSE) for licensing terms.
