@@ -18,6 +18,20 @@ As imagens são capturas reais da aplicação:
 | --- | --- |
 | ![Carrinho](docs/images/cart-mobile.png) | ![Produtos](docs/images/admin-products-mobile.png) |
 
+### Operação administrativa
+
+| Dashboard | Pedidos | Estoque | Relatórios/preços |
+| --- | --- | --- | --- |
+| ![Dashboard](docs/images/admin-dashboard-mobile.png) | ![Pedidos](docs/images/admin-orders-mobile.png) | ![Estoque](docs/images/admin-stock-mobile.png) | ![Precificação](docs/images/admin-pricing-mobile.png) |
+
+### Produtos ilustrativos gerados por IA
+
+Estas imagens foram geradas por IA apenas para apresentação visual do catálogo no portfólio. Não representam produtos, estoque ou preços reais.
+
+| Vela âmbar | Cerâmica | Pilar |
+| --- | --- | --- |
+| ![Vela âmbar](docs/images/product-ai-amber.png) | ![Vela cerâmica](docs/images/product-ai-ceramic.png) | ![Vela pilar](docs/images/product-ai-pillar.png) |
+
 ## Funcionalidades
 
 - menu institucional e navegação responsiva;
