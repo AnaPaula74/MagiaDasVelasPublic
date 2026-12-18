@@ -32,9 +32,21 @@ As imagens abaixo são capturas reais do sistema durante a validação. Elas mos
 
 ### Gestão administrativa
 
-| Produtos | Categorias |
-| --- | --- |
-| ![Gestão de produtos](docs/images/admin-products-mobile.png) | ![Gestão de categorias](docs/images/admin-categories-mobile.png) |
+| Dashboard | Produtos | Categorias |
+| --- | --- | --- |
+| ![Dashboard administrativo](docs/images/admin-dashboard-mobile.png) | ![Gestão de produtos](docs/images/admin-products-mobile.png) | ![Gestão de categorias](docs/images/admin-categories-mobile.png) |
+
+| Pedidos | Estoque baixo | Precificação |
+| --- | --- | --- |
+| ![Pedidos administrativos](docs/images/admin-orders-mobile.png) | ![Alertas de estoque](docs/images/admin-stock-mobile.png) | ![Simulador de preços](docs/images/admin-pricing-mobile.png) |
+
+### Produtos ilustrativos para o portfólio
+
+As imagens abaixo foram geradas por IA para apresentar a interface do catálogo quando não há fotos comerciais autorizadas disponíveis. Elas são ilustrativas e não representam estoque, preço ou produto real.
+
+| Vela âmbar | Cerâmica botânica | Pilar artesanal |
+| --- | --- | --- |
+| ![Vela âmbar ilustrativa](docs/images/product-ai-amber.png) | ![Vela cerâmica ilustrativa](docs/images/product-ai-ceramic.png) | ![Vela pilar ilustrativa](docs/images/product-ai-pillar.png) |
 
 ## O que o projeto resolve
 
