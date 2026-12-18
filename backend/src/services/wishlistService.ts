@@ -1,4 +1,3 @@
-// src/services/wishlistService.ts
 
 import { logger } from "../utils/logger.js";
 

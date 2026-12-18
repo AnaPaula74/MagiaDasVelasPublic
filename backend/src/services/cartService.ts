@@ -1,4 +1,3 @@
-// src/services/cartService.ts
 
 import { logger } from "../utils/logger.js";
 

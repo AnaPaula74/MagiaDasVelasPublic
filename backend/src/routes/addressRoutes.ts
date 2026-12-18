@@ -1,4 +1,3 @@
-// src/routes/addressRoutes.ts
 
 import { Router } from "express";
 import controller from "../controllers/addressController.js";
