@@ -1,0 +1,136 @@
+{
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/menu",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/products",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/products/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forbidden",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/orders",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/orders/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/payment/:orderId",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/addresses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/wishlist",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/products",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/low-stock",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/categories",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/content",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/reports",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/reports/profit",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/finance",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/pricing",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/orders",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/orders/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/pos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/physical-orders",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/pos/sales",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/pos/sales/:id",
+      "destination": "/index.html"
+    }
+  ]
+}
