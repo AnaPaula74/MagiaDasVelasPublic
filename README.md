@@ -49,6 +49,18 @@ These are real captures from the running interface used during validation. The g
   <img src="docs/images/admin-stock-mobile.png" alt="Low stock alerts" width="23%" />
   <img src="docs/images/admin-pricing-mobile.png" alt="Pricing simulator" width="23%" />
 </p>
+
+<p align="center"><strong>Dashboard completo</strong></p>
+<p align="center">
+  <img src="docs/images/admin-dashboard-full.png" alt="Admin dashboard showing store management, reports, stock and cash opening" width="92%" />
+</p>
+
+<p align="center"><strong>PDV e abertura de caixa</strong></p>
+<p align="center">
+  <img src="docs/images/admin-pos-full.png" alt="Physical store point of sale with product search, order panel and payment methods" width="92%" />
+</p>
+
+The admin area also includes homepage/content editing, product costs and images, categories, online orders, physical-store orders, stock movements, financial control, profit reports, pricing simulation, customer encomendas and POS sales. The thumbnails above are entry points; the full screenshots document the operational context.
 </details>
 
 <details>
