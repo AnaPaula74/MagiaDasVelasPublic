@@ -46,6 +46,8 @@ These are real captures from the running interface used during validation.
 
 These three images were generated with AI for portfolio presentation when commercial product photography is unavailable. They are illustrative assets only and do not represent real inventory, prices or customer data.
 
+The same approved assets are also bundled in `frontend/public/products/` and referenced by the development seed data, so the catalogue renders consistently when the site is started locally.
+
 | Amber jar | Botanical ceramic | Hand-painted pillar |
 | --- | --- | --- |
 | ![Illustrative amber candle](docs/images/product-ai-amber.png) | ![Illustrative ceramic candle](docs/images/product-ai-ceramic.png) | ![Illustrative pillar candle](docs/images/product-ai-pillar.png) |
@@ -110,7 +112,7 @@ MagiaDasVelasPublic/
 │   ├── src/middlewares/   auth, roles, validation, upload and errors
 │   ├── src/database/      migrations, seeds and transaction helpers
 │   └── src/tests/         controller, service, route, middleware and validator tests
-├── docs/images/           real UI captures and labelled portfolio assets
+├── docs/images/           organized UI captures and labelled portfolio assets
 └── .github/workflows/     pull-request CI
 ```
 
