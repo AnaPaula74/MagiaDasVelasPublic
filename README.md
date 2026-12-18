@@ -12,45 +12,56 @@ This repository is a public portfolio presentation. It contains source code and 
 
 ## Product tour
 
-These are real captures from the running interface used during validation.
+These are real captures from the running interface used during validation. The gallery is grouped by journey so the project can be evaluated quickly.
 
-### Menu, home and catalogue
+<details open>
+<summary><strong>01 · Customer journey</strong></summary>
 
-| Home desktop | Home mobile |
-| --- | --- |
-| ![Magia das Velas home on desktop](docs/images/home-desktop.png) | ![Magia das Velas home on mobile](docs/images/home-mobile.png) |
+<p align="center"><strong>Home and menu</strong></p>
+<p align="center">
+  <img src="docs/images/home-desktop.png" alt="Magia das Velas home on desktop" width="70%" />
+  <img src="docs/images/home-mobile.png" alt="Magia das Velas home on mobile" width="20%" />
+</p>
 
-| Catalogue desktop | Catalogue mobile |
-| --- | --- |
-| ![Product catalogue on desktop](docs/images/catalog-desktop.png) | ![Product catalogue on mobile](docs/images/catalog-mobile.png) |
+<p align="center"><strong>Catalogue and PDP</strong></p>
+<p align="center">
+  <img src="docs/images/catalog-desktop.png" alt="Product catalogue on desktop" width="48%" />
+  <img src="docs/images/pdp-desktop.png" alt="Product detail page on desktop" width="48%" />
+</p>
 
-### PDP, cart and checkout
+<p align="center"><strong>Cart and checkout</strong></p>
+<p align="center">
+  <img src="docs/images/cart-desktop.png" alt="Cart on desktop" width="70%" />
+  <img src="docs/images/cart-mobile.png" alt="Cart on mobile" width="20%" />
+</p>
+</details>
 
-![Product detail page](docs/images/pdp-desktop.png)
+<details>
+<summary><strong>02 · Admin operation</strong></summary>
 
-| Cart desktop | Cart mobile |
-| --- | --- |
-| ![Cart on desktop](docs/images/cart-desktop.png) | ![Cart on mobile](docs/images/cart-mobile.png) |
+<p align="center">
+  <img src="docs/images/admin-dashboard-mobile.png" alt="Admin dashboard" width="23%" />
+  <img src="docs/images/admin-products-mobile.png" alt="Admin product management" width="23%" />
+  <img src="docs/images/admin-categories-mobile.png" alt="Admin category management" width="23%" />
+  <img src="docs/images/admin-orders-mobile.png" alt="Admin orders" width="23%" />
+</p>
+<p align="center">
+  <img src="docs/images/admin-stock-mobile.png" alt="Low stock alerts" width="23%" />
+  <img src="docs/images/admin-pricing-mobile.png" alt="Pricing simulator" width="23%" />
+</p>
+</details>
 
-### Admin operation
+<details>
+<summary><strong>03 · Illustrative catalogue assets</strong></summary>
 
-| Dashboard | Products | Categories |
-| --- | --- | --- |
-| ![Admin dashboard](docs/images/admin-dashboard-mobile.png) | ![Admin products](docs/images/admin-products-mobile.png) | ![Admin categories](docs/images/admin-categories-mobile.png) |
+These three product images were generated with AI for portfolio presentation when commercial photography is unavailable. They are illustrative only and do not represent real inventory, prices or customer data. The site-ready copies live in `frontend/public/products/`.
 
-| Orders | Low stock | Pricing |
-| --- | --- | --- |
-| ![Admin orders](docs/images/admin-orders-mobile.png) | ![Low stock alerts](docs/images/admin-stock-mobile.png) | ![Pricing simulator](docs/images/admin-pricing-mobile.png) |
-
-### Illustrative catalogue photography
-
-These three images were generated with AI for portfolio presentation when commercial product photography is unavailable. They are illustrative assets only and do not represent real inventory, prices or customer data.
-
-The same approved assets are also bundled in `frontend/public/products/` and referenced by the development seed data, so the catalogue renders consistently when the site is started locally.
-
-| Amber jar | Botanical ceramic | Hand-painted pillar |
-| --- | --- | --- |
-| ![Illustrative amber candle](docs/images/product-ai-amber.png) | ![Illustrative ceramic candle](docs/images/product-ai-ceramic.png) | ![Illustrative pillar candle](docs/images/product-ai-pillar.png) |
+<p align="center">
+  <img src="docs/images/product-ai-amber.png" alt="Illustrative amber candle" width="30%" />
+  <img src="docs/images/product-ai-ceramic.png" alt="Illustrative botanical ceramic candle" width="30%" />
+  <img src="docs/images/product-ai-pillar.png" alt="Illustrative hand-painted pillar candle" width="30%" />
+</p>
+</details>
 
 ## Functional scope
 
