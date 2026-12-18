@@ -14,8 +14,6 @@ import UserRepository from "../repositories/userRepository.js";
 import { transitionOrder } from "./orderTransitions.js";
 
 const DEFAULT_INFINITEPAY_HANDLE = "lojamagiadasvelasararuama";
-const DEFAULT_FRONTEND_URL = "https://magia-das-velas-frontend.vercel.app";
-const DEFAULT_API_PUBLIC_URL = "https://magia-das-velas-api.onrender.com";
 
 function isLocalUrl(url: string) {
   return /localhost|127\.0\.0\.1|0\.0\.0\.0/.test(url);
@@ -124,18 +122,28 @@ export class PaymentService {
   }
 
   private getPublicFrontendUrl() {
-    const candidates = [env.APP_URL, env.FRONTEND_URL, DEFAULT_FRONTEND_URL];
-    const frontendUrl =
-      candidates.find((url) => url && !isLocalUrl(url)) ?? DEFAULT_FRONTEND_URL;
+    const candidates = [env.FRONTEND_URL, env.APP_URL];
+    const frontendUrl = candidates.find((url) => url && !isLocalUrl(url));
+
+    if (!frontendUrl) {
+      throw new ConfigError(
+        "FRONTEND_URL ou APP_URL público deve ser configurado para pagamentos"
+      );
+    }
 
     return frontendUrl.replace(/\/$/, "");
   }
 
   private getPublicApiUrl() {
-    const candidates = [env.API_PUBLIC_URL, DEFAULT_API_PUBLIC_URL];
-    const apiUrl =
-      candidates.find((url) => url && !isLocalUrl(url)) ??
-      DEFAULT_API_PUBLIC_URL;
+    const apiUrl = env.API_PUBLIC_URL && !isLocalUrl(env.API_PUBLIC_URL)
+      ? env.API_PUBLIC_URL
+      : undefined;
+
+    if (!apiUrl) {
+      throw new ConfigError(
+        "API_PUBLIC_URL público deve ser configurado para webhooks"
+      );
+    }
 
     return apiUrl.replace(/\/$/, "");
   }
