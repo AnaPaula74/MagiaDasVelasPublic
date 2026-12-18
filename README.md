@@ -14,6 +14,12 @@ This repository is a public portfolio presentation. It contains source code and 
 
 These are real captures from the running interface used during validation. The gallery is grouped by journey so the project can be evaluated quickly.
 
+### Header redesign · category drawer
+
+The customer header now follows a single compact visual hierarchy: categories, original logo, wide search, favourites, account and cart. Categories remain accessible through a keyboard-friendly side drawer with a dimmed backdrop, Escape-to-close, focus return and real API categories.
+
+![Magia das Velas header with open category drawer](docs/images/header-menu-categorias.png)
+
 <details open>
 <summary><strong>01 · Customer journey</strong></summary>
 
