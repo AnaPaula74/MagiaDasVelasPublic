@@ -134,6 +134,10 @@ try {
     await size(1440, 900);
     await go("/");
     await shot("storefront/home", true);
+    const allProducts = page.locator(".catalog-bar > .catalog-all button");
+    await allProducts.click();
+    await shot("storefront/all-products");
+    await page.keyboard.press("Escape");
     await fill("header input:visible", "Vela");
     await page.waitForTimeout(750);
     await shot("storefront/search");
@@ -154,6 +158,7 @@ try {
     await go("/");
     await shot("storefront/mobile");
     await page.locator("#menu-toggle").click();
+    await page.locator(".catalog-mobile > .catalog-all button").click();
     await shot("storefront/menu");
     await go("/products");
     await shot("storefront/mobile-catalog");

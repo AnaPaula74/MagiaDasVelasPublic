@@ -18,13 +18,16 @@ A customer can reserve candles for pickup while a cashier sells from the same in
 
 ### 1. Storefront Experience
 
-The storefront adapts its navigation and featured collection to the available screen width.
+The burgundy header keeps search, favourites, account and cart together. Eight shortcuts lead to matching categories or product searches. **Todos os produtos** opens the full catalogue and the remaining categories. On mobile, the same options move into a side drawer.
 
 <a href="docs/images/storefront/home.png"><img src="docs/images/storefront/home.png" width="77%" alt="Desktop storefront with three featured candles"></a>
 <a href="docs/images/storefront/mobile.png"><img src="docs/images/storefront/mobile.png" width="21%" alt="Mobile home page and search bar"></a>
 
 <details>
-<summary>Explore storefront experience</summary>
+<summary>View the desktop dropdown, mobile menu and catalogue</summary>
+
+<a href="docs/images/storefront/all-products.png"><img src="docs/images/storefront/all-products.png" width="76%" alt="Desktop navigation with Todos os produtos open and additional categories visible"></a>
+<a href="docs/images/storefront/menu.png"><img src="docs/images/storefront/menu.png" width="22%" alt="Mobile drawer with all eight shortcuts and the expanded catalogue"></a>
 
 - [Tablet homepage](docs/images/storefront/tablet.png)
 - [Full catalogue](docs/images/storefront/catalog.png)
@@ -43,7 +46,6 @@ Shoppers can browse categories, search by name and check availability before add
 <details>
 <summary>Explore product discovery</summary>
 
-- [Mobile category menu](docs/images/storefront/menu.png)
 - [Aromatic candles filter](docs/images/storefront/category.png)
 - [Search suggestions](docs/images/storefront/search.png)
 - [Search results](docs/images/storefront/results.png)

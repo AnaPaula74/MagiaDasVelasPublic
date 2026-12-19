@@ -45,7 +45,7 @@ try {
       "insert into addresses(user_id,street,number,neighborhood,city,state,zip) values(3,'Rua das Acácias','42','Centro','Araruama','RJ','28970000')",
     );
     await q(
-      "insert into categories(id,name) values(1,'Velas Decorativas'),(2,'Velas Aromáticas')",
+      "insert into categories(id,name) values(1,'Velas Decorativas'),(2,'Velas Aromáticas'),(3,'Kits'),(4,'Sabonetes'),(5,'Banhos'),(6,'Óleos e essências')",
     );
     const products = [
       [
