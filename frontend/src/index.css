@@ -129,67 +129,6 @@
     @apply mt-1 w-full rounded border border-lunar-sand/70 bg-lunar-light/80 px-4 py-3 text-lunar-ink outline-none transition placeholder:text-lunar-ink/45 focus:border-lunar-gold focus:bg-white focus:shadow-[0_0_0_3px_rgba(216,184,143,0.18)];
   }
 
-  select.field-control {
-    min-height: 52px;
-    appearance: none;
-    border: 1.5px solid #741f30;
-    border-radius: 14px;
-    background-color: #fff8ef;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23741f30' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    background-size: 20px;
-    padding-right: 48px;
-    color: #342326;
-  }
-
-  select.field-control:focus-visible {
-    border-color: #741f30;
-    box-shadow: 0 0 0 3px rgba(116, 31, 48, 0.15);
-  }
-
-  select.field-control option {
-    background: #fff8ef;
-    color: #342326;
-  }
-
-  .store-footer {
-    margin-top: 36px;
-    border-top: 1px solid #b89562;
-    background: #741f30;
-    color: #fff8ef;
-  }
-
-  .store-footer-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr 1fr;
-    gap: 32px;
-    max-width: 1720px;
-    margin: 0 auto;
-    padding: 34px clamp(24px, 4vw, 76px) 26px;
-  }
-
-  .store-footer-grid section,
-  .store-footer-grid nav { display: flex; align-items: flex-start; flex-direction: column; gap: 10px; }
-  .store-footer-grid h2 { margin-bottom: 2px; color: #dfc18b; font-family: Georgia, serif; font-size: 20px; font-weight: 600; }
-  .store-footer-grid a:not(.store-footer-logo) { color: #fff8ef; font-size: 14px; text-decoration: none; transition: color 150ms ease; }
-  .store-footer-grid a:hover,
-  .store-footer-legal a:hover { color: #dfc18b; }
-  .store-footer-brand p,
-  .store-footer-support p { font-size: 14px; }
-  .store-footer-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff8ef; font-family: Georgia, serif; font-size: 24px; font-weight: 700; text-decoration: none; }
-  .store-footer-logo img { width: 40px; height: 40px; border-radius: 50%; background: #fff8ef; object-fit: contain; }
-  .store-footer-whatsapp { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #fff8ef; padding: 12px 18px; color: #741f30 !important; }
-  .store-footer-legal { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1720px; margin: 0 auto; border-top: 1px solid rgba(245, 239, 230, 0.28); padding: 16px clamp(24px, 4vw, 76px) 20px; font-size: 12px; }
-  .store-footer-legal div { display: flex; align-items: center; gap: 16px; }
-  .store-footer-legal a { color: #fff8ef; text-decoration: none; }
-
-  @media (max-width: 700px) {
-    .store-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; padding: 30px 22px; }
-    .store-footer-logo { font-size: 19px; }
-    .store-footer-legal { align-items: flex-start; flex-direction: column; padding-inline: 22px; }
-  }
-
   .primary-button {
     @apply rounded border border-[#c99a62] bg-[#7d1f2d] px-6 py-3 font-semibold text-lunar-light shadow-[0_12px_24px_rgba(125,31,45,0.18)] transition hover:bg-[#4a1f2d] disabled:cursor-not-allowed disabled:opacity-60;
   }
