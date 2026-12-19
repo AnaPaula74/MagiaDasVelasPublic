@@ -14,11 +14,11 @@ This repository is a public portfolio presentation. It contains source code and 
 
 These are real captures from the running interface used during validation. The gallery is grouped by journey so the project can be evaluated quickly.
 
-### Header redesign · category drawer
+### Header redesign · creme clássico
 
-The customer header now follows a single compact visual hierarchy: categories, original logo, wide search, favourites, account and cart. Categories remain accessible through a keyboard-friendly side drawer with a dimmed backdrop, Escape-to-close, focus return and real API categories.
+The customer header follows the Creme Clássico prototype: a cream top bar with the original logo, centred gold-bordered search, wine-coloured favourites/account/cart icons and a second category bar. Desktop uses elegant hover submenus; mobile keeps the accessible side drawer with Escape-to-close, focus return and real API categories.
 
-![Magia das Velas header with open category drawer](docs/images/header-menu-categorias.png)
+![Magia das Velas cream header prototype with category submenu](docs/images/header-creme-prototype.png)
 
 <details open>
 <summary><strong>01 · Customer journey</strong></summary>
