@@ -1,6 +1,8 @@
 import { getAssetUrl } from "../utils/assets";
+import { CatalogNav } from "./CatalogNav";
+import "./header-reference.css";
 import { useCategories } from "../hooks/useCategories";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
@@ -8,13 +10,6 @@ import { useCart } from "../hooks/useCart";
 import { getProducts } from "../services/productService";
 
 import type { Product } from "../types/product";
-
-function categoryLinkClass(isActive: boolean) {
-  return (
-    "max-w-full [overflow-wrap:anywhere] pb-1 hover:underline " +
-    (isActive ? "border-b border-lunar-wine" : "")
-  );
-}
 
 function mobileNavLinkClass(isActive: boolean) {
   return isActive
@@ -101,6 +96,8 @@ export function Header() {
   const { itemsCount } = useCart();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchSuggestions, setSearchSuggestions] = useState<Product[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -148,6 +145,47 @@ export function Header() {
     setIsMenuOpen(false);
     setIsAccountMenuOpen(false);
   }
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [isAccountMenuOpen]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => drawerRef.current?.focus());
+    function trap(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !drawerRef.current) return;
+      const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+        "a[href], button:not([disabled]), input:not([disabled])",
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", trap);
+    return () => {
+      document.body.style.overflow = oldOverflow;
+      document.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -226,10 +264,10 @@ export function Header() {
           closeMenu();
         }
       }}
-      className="sticky top-0 z-40 shadow-[0_10px_24px_rgba(9,9,17,0.2)]"
+      className="storefront-header sticky top-0 z-40 shadow-[0_10px_24px_rgba(9,9,17,0.2)]"
     >
       <div className="relative z-[70] bg-[#7d1f2d] text-lunar-light">
-        <div className="relative flex min-h-[54px] w-full items-center justify-center px-4 sm:px-6 lg:px-20">
+        <div className="relative flex min-h-[58px] w-full items-center justify-center px-4 sm:px-6 lg:px-20">
           <Link
             to={homePath}
             onClick={closeMenu}
@@ -332,6 +370,7 @@ export function Header() {
             )}
 
             <div
+              ref={accountRef}
               className={
                 isStaff ? "relative block" : "relative hidden sm:block"
               }
@@ -452,65 +491,39 @@ export function Header() {
       </div>
 
       {!isStaff && (
-        <div className="relative z-40 border-b border-lunar-sand bg-lunar-light text-lunar-wine">
-          <div className="flex min-h-[66px] w-full items-center justify-between gap-6 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:px-20">
-            <nav className="hidden max-h-28 overflow-y-auto min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[11px] font-semibold uppercase tracking-[0.02em] lg:flex xl:gap-x-6">
-              {categoryLinks.map((category) => (
-                <Link
-                  key={category.key}
-                  to={category.to}
-                  onClick={closeMenu}
-                  className={categoryLinkClass(category.isActive)}
-                >
-                  {category.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hidden items-center justify-end gap-4 text-[11px] font-semibold uppercase tracking-[0.02em] text-[#7d1f2d] md:flex">
-              <Link
-                to="/?allProducts=true"
-                onClick={closeMenu}
-                className="hover:underline"
-              >
-                Todos os produtos
-              </Link>
-
-              <Link to="/contact" onClick={closeMenu}>
-                Contato
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              className="order-last flex min-h-11 items-center gap-2 text-sm font-semibold md:hidden"
-              onClick={() => {
-                setIsMenuOpen(true);
-                requestAnimationFrame(() =>
-                  document.getElementById("mobile-search")?.focus(),
-                );
-              }}
-            >
-              <SearchIcon className="h-5 w-5" />
-              Buscar produtos
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen((current) => !current)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#7d1f2d]/35 bg-[#7d1f2d]/10 text-[#7d1f2d] shadow-sm lg:hidden"
-              id="menu-toggle"
-              aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? "✕" : "☰"}
-            </button>
-          </div>
-        </div>
+        <CatalogNav
+          open={isMenuOpen}
+          onToggle={() => setIsMenuOpen((current) => !current)}
+          close={closeMenu}
+        />
       )}
 
       {isMenuOpen && (
-        <div className="max-h-[calc(100dvh-120px)] overflow-y-auto border-t border-lunar-sand bg-lunar-light px-4 py-4 text-lunar-ink shadow-[0_16px_40px_rgba(9,9,17,0.16)] backdrop-blur lg:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col gap-2 text-sm font-medium">
+        <div
+          className="category-drawer-backdrop fixed inset-0 z-[100] bg-[#342326]/55"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeMenu();
+          }}
+        >
+          <nav
+            ref={drawerRef}
+            tabIndex={-1}
+            id="all-categories-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Todas as categorias"
+            className="category-drawer"
+          >
+            <div className="category-drawer-heading">
+              <h2 className="font-display">Todas as categorias</h2>
+              <button
+                type="button"
+                aria-label="Fechar categorias"
+                onClick={closeMenu}
+              >
+                ×
+              </button>
+            </div>
             <form
               onSubmit={handleSearchSubmit}
               onKeyDown={searchKeys}
@@ -518,7 +531,7 @@ export function Header() {
                 if (!e.currentTarget.contains(e.relatedTarget))
                   setShowSuggestions(false);
               }}
-              className="relative mb-3 flex gap-2"
+              className="relative mb-3 flex gap-2 lg:hidden"
             >
               <input
                 id="mobile-search"
