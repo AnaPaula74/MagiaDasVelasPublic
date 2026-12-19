@@ -18,18 +18,15 @@ A customer can reserve candles for pickup while a cashier sells from the same in
 
 ### 1. Storefront Experience
 
-The storefront keeps the original burgundy brand bar and groups the catalogue into five dropdowns: candles, incense, herbs, incense burners and tarot decks. Each menu uses live catalogue categories, with matching products shown when no subcategories are configured. The mobile drawer keeps the full category list accessible on smaller screens.
+The storefront adapts its navigation and featured collection to the available screen width.
 
-<a href="docs/images/storefront/home.png"><img src="docs/images/storefront/home.png" width="77%" alt="Desktop storefront with grouped category navigation and product catalogue"></a>
+<a href="docs/images/storefront/home.png"><img src="docs/images/storefront/home.png" width="77%" alt="Desktop storefront with three featured candles"></a>
 <a href="docs/images/storefront/mobile.png"><img src="docs/images/storefront/mobile.png" width="21%" alt="Mobile home page and search bar"></a>
-
-[Category filter dropdown](docs/images/storefront/category-filter.png) · [Navigation dropdown](docs/images/storefront/category-menu.png) · [All products](docs/images/storefront/all-products.png) · [Mobile category drawer](docs/images/storefront/menu.png) · [Store footer](docs/images/storefront/footer.png)
 
 <details>
 <summary>Explore storefront experience</summary>
 
 - [Tablet homepage](docs/images/storefront/tablet.png)
-- [All products and remaining categories dropdown](docs/images/storefront/all-products.png)
 - [Full catalogue](docs/images/storefront/catalog.png)
 - [Mobile catalogue](docs/images/storefront/mobile-catalog.png)
 - [Sign in](docs/images/storefront/login.png)
