@@ -1,6 +1,7 @@
 import { getAssetUrl } from "../utils/assets";
-import { useCategories } from "../hooks/useCategories";
-import { FormEvent, useEffect, useState } from "react";
+import { CatalogNav } from "./CatalogNav";
+import "./header.css";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
@@ -8,13 +9,6 @@ import { useCart } from "../hooks/useCart";
 import { getProducts } from "../services/productService";
 
 import type { Product } from "../types/product";
-
-function categoryLinkClass(isActive: boolean) {
-  return (
-    "max-w-full [overflow-wrap:anywhere] pb-1 hover:underline " +
-    (isActive ? "border-b border-lunar-wine" : "")
-  );
-}
 
 function mobileNavLinkClass(isActive: boolean) {
   return isActive
@@ -110,17 +104,38 @@ export function Header() {
   const isCashier = user?.role === "cashier";
   const isStaff = isAdmin || isCashier;
   const homePath = isAdmin ? "/admin" : isCashier ? "/admin/pos" : "/";
-  const categories = useCategories();
-  const categoryLinks = categories.map((category) => ({
-    key: String(category.id),
-    label: category.name,
-    to: "/?categoryId=" + category.id,
-    isActive:
-      location.pathname === "/" &&
-      new URLSearchParams(location.search).get("categoryId") ===
-        String(category.id),
-  }));
+  const drawer = useRef<HTMLDialogElement>(null);
+  const account = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (!account.current?.contains(event.target as Node))
+        setIsAccountMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [isAccountMenuOpen]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const panel = drawer.current;
+    const desktop = matchMedia("(min-width:1024px)");
+    function dismiss() {
+      setIsMenuOpen(false);
+    }
+    panel?.showModal();
+    desktop.addEventListener("change", dismiss);
+    return () => {
+      desktop.removeEventListener("change", dismiss);
+      panel?.close();
+    };
+  }, [isMenuOpen]);
+
+  useEffect(() => {
+    closeMenu();
+    setShowSuggestions(false);
+  }, [location.key]);
   function searchKeys(event: React.KeyboardEvent<HTMLFormElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -220,518 +235,382 @@ export function Header() {
 
   return (
     <header
+      className="store-header sticky top-0 z-40"
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          if (isMenuOpen) document.getElementById("menu-toggle")?.focus();
+        if (event.key === "Escape" && !isMenuOpen) {
+          if (isAccountMenuOpen)
+            account.current?.querySelector("button")?.focus();
           closeMenu();
+          setShowSuggestions(false);
         }
       }}
-      className="sticky top-0 z-40 shadow-[0_10px_24px_rgba(9,9,17,0.2)]"
     >
-      <div className="relative z-[70] bg-[#7d1f2d] text-lunar-light">
-        <div className="relative flex min-h-[54px] w-full items-center justify-center px-4 sm:px-6 lg:px-20">
-          <Link
-            to={homePath}
-            onClick={closeMenu}
-            className="absolute left-4 top-1/2 flex -translate-y-1/2 shrink-0 items-center gap-3 text-lg font-bold tracking-normal text-lunar-light sm:left-6 sm:text-xl lg:left-20"
+      <div className="store-top">
+        {!isStaff && (
+          <button
+            id="menu-toggle"
+            type="button"
+            className="store-toggle"
+            aria-label="Abrir menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="category-drawer"
+            onClick={() => setIsMenuOpen(true)}
           >
-            <img
-              src="/logo-128.webp"
-              alt="Logo Magia das Velas"
-              className="h-10 w-10 rounded-full border border-lunar-light/55 object-cover shadow-sm"
-            />
-            <span className="font-display text-xl font-bold leading-none tracking-normal sm:text-3xl">
-              Magia das Velas
-            </span>
-          </Link>
-
-          <div className="absolute right-4 top-1/2 flex -translate-y-1/2 shrink-0 items-center justify-end gap-3 sm:right-6 sm:gap-4 lg:right-20">
-            {!isStaff && (
-              <>
-                <form
-                  onSubmit={handleSearchSubmit}
-                  onKeyDown={searchKeys}
-                  onBlur={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget))
-                      setShowSuggestions(false);
-                  }}
-                  className="relative hidden w-[220px] lg:block xl:w-[240px]"
-                >
-                  <span className="sr-only">Buscar produtos</span>
-                  <input
-                    type="search"
-                    value={searchTerm}
-                    onChange={(event) => {
-                      setShowSuggestions(true);
-                      setSearchTerm(event.target.value);
-                    }}
-                    onFocus={() => setShowSuggestions(true)}
-                    aria-label="Buscar produtos"
-                    placeholder="Digite sua busca"
-                    maxLength={80}
-                    className="h-9 w-full rounded-md border border-lunar-sand/55 bg-white/92 px-3 pr-10 text-sm text-lunar-ink outline-none transition placeholder:text-lunar-ink/55 focus:border-lunar-sand focus:bg-white focus:shadow-[0_0_0_3px_rgba(216,184,143,0.18)]"
-                  />
-                  <button
-                    type="submit"
-                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-lunar-sand"
-                    aria-label="Buscar produtos"
-                  >
-                    <SearchIcon className="h-5 w-5" />
-                  </button>
-
-                  {showSuggestions && searchTerm.trim().length >= 3 && (
-                    <div className="absolute left-0 right-0 top-11 z-[90] overflow-hidden rounded border border-lunar-sand bg-lunar-light text-lunar-ink shadow-[0_22px_55px_rgba(9,9,17,0.24)]">
-                      {searchSuggestions.length > 0 ? (
-                        searchSuggestions.map((product) => (
-                          <button
-                            type="button"
-                            key={product.id}
-                            data-result
-                            onClick={() => handleSuggestionClick(product)}
-                            className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-lunar-sand/25"
-                          >
-                            {product.image_url ? (
-                              <img
-                                src={getAssetUrl(product.image_url)}
-                                alt=""
-                                className="h-10 w-10 object-contain"
-                              />
-                            ) : (
-                              <span className="flex h-10 w-10 items-center justify-center rounded bg-lunar-sand/35 text-xs text-[#6b5a48]">
-                                Sem
-                              </span>
-                            )}
-
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold text-lunar-ink">
-                                {product.name}
-                              </span>
-                              <span className="block text-xs text-zinc-500">
-                                R$ {Number(product.price).toFixed(2)}
-                              </span>
-                            </span>
-                          </button>
-                        ))
-                      ) : (
-                        <p className="px-3 py-3 text-sm text-zinc-500">
-                          Nenhuma sugestão encontrada.
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </form>
-
-                <Link
-                  to="/wishlist"
-                  className="hidden h-9 w-9 items-center justify-center rounded-full text-lunar-light transition hover:bg-lunar-sand/16 sm:flex"
-                  aria-label="Favoritos"
-                >
-                  <HeartIcon className="h-[25px] w-[25px]" />
-                </Link>
-              </>
-            )}
-
-            <div
-              className={
-                isStaff ? "relative block" : "relative hidden sm:block"
-              }
-            >
-              <button
-                type="button"
-                onClick={() => setIsAccountMenuOpen((current) => !current)}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-lunar-light transition hover:bg-lunar-sand/16"
-                aria-expanded={isAccountMenuOpen}
-                aria-haspopup="menu"
-                aria-label="Minha conta"
-              >
-                <UserIcon className="h-[25px] w-[25px]" />
-              </button>
-
-              {isAccountMenuOpen && (
-                <div className="absolute right-0 top-11 z-[90] w-72 overflow-hidden rounded border border-lunar-sand bg-lunar-light p-3 text-lunar-ink shadow-[0_22px_60px_rgba(9,9,17,0.22)]">
-                  {isAuthenticated ? (
-                    <>
-                      <div className="border-b border-lunar-sand px-3 pb-3">
-                        <p className="text-sm font-bold">
-                          Olá, {isAdmin ? user?.email : user?.name}
-                        </p>
-                        <p className="mt-1 text-xs text-[#6b5a48]">
-                          {isAdmin
-                            ? "Bem-vinda à sua loja."
-                            : "Acompanhe seus pedidos e dados da conta."}
-                        </p>
-                      </div>
-
-                      <Link
-                        to="/profile"
-                        onClick={closeMenu}
-                        className="mt-2 block rounded px-3 py-2 text-sm font-semibold transition hover:bg-lunar-sand/28"
-                      >
-                        Minha conta
-                      </Link>
-
-                      {!isAdmin && (
-                        <>
-                          <Link
-                            to="/orders"
-                            onClick={closeMenu}
-                            className="block rounded px-3 py-2 text-sm font-medium text-[#6b5a48] transition hover:bg-lunar-sand/28 hover:text-lunar-ink"
-                          >
-                            Meus pedidos
-                          </Link>
-
-                          <Link
-                            to="/addresses"
-                            onClick={closeMenu}
-                            className="block rounded px-3 py-2 text-sm font-medium text-[#6b5a48] transition hover:bg-lunar-sand/28 hover:text-lunar-ink"
-                          >
-                            Endereços
-                          </Link>
-                        </>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="mt-2 block w-full border-t border-lunar-sand px-3 py-3 text-left text-sm font-semibold transition hover:bg-lunar-sand/18"
-                      >
-                        Sair
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <div className="px-3 pb-3">
-                        <p className="text-sm font-bold">Acesse sua conta</p>
-                        <p className="mt-1 text-xs text-[#6b5a48]">
-                          Veja pedidos, favoritos e finalize compras mais
-                          rápido.
-                        </p>
-                      </div>
-
-                      <Link
-                        to="/login"
-                        onClick={closeMenu}
-                        className="primary-button block px-3 py-3 text-center text-sm"
-                      >
-                        Entrar
-                      </Link>
-
-                      <Link
-                        to="/register"
-                        onClick={closeMenu}
-                        className="mt-2 block rounded border border-lunar-sand px-3 py-3 text-center text-sm font-semibold transition hover:border-lunar-gold hover:bg-lunar-sand/18"
-                      >
-                        Criar conta
-                      </Link>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {!isStaff && (
-              <Link
-                to="/cart"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full text-lunar-light transition hover:bg-lunar-sand/16"
-                aria-label={
-                  itemsCount
-                    ? `Carrinho, ${itemsCount} ${itemsCount === 1 ? "item" : "itens"}`
-                    : "Carrinho"
-                }
-              >
-                <BagIcon className="h-[25px] w-[25px]" />
-                {itemsCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-lunar-gold px-1 text-[10px] font-bold text-lunar-ink shadow">
-                    {itemsCount}
-                  </span>
-                )}
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {!isStaff && (
-        <div className="relative z-40 border-b border-lunar-sand bg-lunar-light text-lunar-wine">
-          <div className="flex min-h-[66px] w-full items-center justify-between gap-6 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:px-20">
-            <nav className="hidden max-h-28 overflow-y-auto min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[11px] font-semibold uppercase tracking-[0.02em] lg:flex xl:gap-x-6">
-              {categoryLinks.map((category) => (
-                <Link
-                  key={category.key}
-                  to={category.to}
-                  onClick={closeMenu}
-                  className={categoryLinkClass(category.isActive)}
-                >
-                  {category.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hidden items-center justify-end gap-4 text-[11px] font-semibold uppercase tracking-[0.02em] text-[#7d1f2d] md:flex">
-              <Link
-                to="/?allProducts=true"
-                onClick={closeMenu}
-                className="hover:underline"
-              >
-                Todos os produtos
-              </Link>
-
-              <Link to="/contact" onClick={closeMenu}>
-                Contato
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              className="order-last flex min-h-11 items-center gap-2 text-sm font-semibold md:hidden"
-              onClick={() => {
-                setIsMenuOpen(true);
-                requestAnimationFrame(() =>
-                  document.getElementById("mobile-search")?.focus(),
-                );
+            ☰
+          </button>
+        )}
+        <Link
+          to={homePath}
+          onClick={closeMenu}
+          className="store-brand font-display"
+        >
+          <img src="/logo-128.webp" alt="" width="64" height="64" />
+          Magia das Velas
+        </Link>
+        {!isStaff && (
+          <span className="store-assurance">Compra 100% segura</span>
+        )}
+        {!isStaff && (
+          <form
+            onSubmit={handleSearchSubmit}
+            onKeyDown={searchKeys}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget))
+                setShowSuggestions(false);
+            }}
+            className="store-search relative"
+          >
+            <span className="sr-only">Buscar produtos</span>
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(event) => {
+                setShowSuggestions(true);
+                setSearchTerm(event.target.value);
               }}
+              onFocus={() => setShowSuggestions(true)}
+              aria-label="Buscar produtos"
+              placeholder="Digite sua busca"
+              maxLength={80}
+              id="site-search"
+            />
+            <button
+              type="submit"
+              className="store-submit"
+              aria-label="Buscar produtos"
             >
               <SearchIcon className="h-5 w-5" />
-              Buscar produtos
             </button>
+
+            {showSuggestions && searchTerm.trim().length >= 3 && (
+              <div className="absolute left-0 right-0 top-full mt-2 max-h-[55dvh] overflow-y-auto z-[90]  rounded border border-lunar-sand bg-lunar-light text-lunar-ink shadow-[0_22px_55px_rgba(9,9,17,0.24)]">
+                {searchSuggestions.length > 0 ? (
+                  searchSuggestions.map((product) => (
+                    <button
+                      type="button"
+                      key={product.id}
+                      data-result
+                      onClick={() => handleSuggestionClick(product)}
+                      className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-lunar-sand/25"
+                    >
+                      {product.image_url ? (
+                        <img
+                          src={getAssetUrl(product.image_url)}
+                          alt=""
+                          className="h-10 w-10 object-contain"
+                        />
+                      ) : (
+                        <span className="flex h-10 w-10 items-center justify-center rounded bg-lunar-sand/35 text-xs text-[#6b5a48]">
+                          Sem
+                        </span>
+                      )}
+
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-lunar-ink">
+                          {product.name}
+                        </span>
+                        <span className="block text-xs text-zinc-500">
+                          R$ {Number(product.price).toFixed(2)}
+                        </span>
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-3 py-3 text-sm text-zinc-500">
+                    Nenhuma sugestão encontrada.
+                  </p>
+                )}
+              </div>
+            )}
+          </form>
+        )}
+        <nav className="store-actions" aria-label="Acesso rápido">
+          {!isStaff && (
+            <Link
+              to="/wishlist"
+              className="hidden h-11 w-11 items-center justify-center rounded-full transition hover:bg-lunar-sand/16 sm:flex"
+              aria-label="Favoritos"
+            >
+              <HeartIcon className="h-8 w-8" />
+            </Link>
+          )}
+          <div
+            ref={account}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setIsAccountMenuOpen(false);
+            }}
+            className={isStaff ? "relative" : "relative hidden sm:block"}
+          >
             <button
               type="button"
-              onClick={() => setIsMenuOpen((current) => !current)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#7d1f2d]/35 bg-[#7d1f2d]/10 text-[#7d1f2d] shadow-sm lg:hidden"
-              id="menu-toggle"
-              aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={isMenuOpen}
+              onClick={() => setIsAccountMenuOpen((current) => !current)}
+              className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-lunar-sand/16"
+              aria-expanded={isAccountMenuOpen}
+              aria-label="Minha conta"
             >
-              {isMenuOpen ? "✕" : "☰"}
+              <UserIcon className="h-8 w-8" />
             </button>
-          </div>
-        </div>
-      )}
 
-      {isMenuOpen && (
-        <div className="max-h-[calc(100dvh-120px)] overflow-y-auto border-t border-lunar-sand bg-lunar-light px-4 py-4 text-lunar-ink shadow-[0_16px_40px_rgba(9,9,17,0.16)] backdrop-blur lg:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col gap-2 text-sm font-medium">
-            <form
-              onSubmit={handleSearchSubmit}
-              onKeyDown={searchKeys}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget))
-                  setShowSuggestions(false);
-              }}
-              className="relative mb-3 flex gap-2"
-            >
-              <input
-                id="mobile-search"
-                type="search"
-                value={searchTerm}
-                onChange={(event) => {
-                  setShowSuggestions(true);
-                  setSearchTerm(event.target.value);
-                }}
-                onFocus={() => setShowSuggestions(true)}
-                aria-label="Buscar produtos"
-                placeholder="Digite sua busca"
-                maxLength={80}
-                className="h-11 min-w-0 flex-1 rounded-md border border-lunar-sand bg-white/70 px-4 text-sm text-lunar-ink outline-none placeholder:text-lunar-ink/55 focus:border-lunar-gold"
-              />
+            {isAccountMenuOpen && (
+              <div className="absolute right-0 top-11 z-[90] w-72 overflow-hidden rounded border border-lunar-sand bg-lunar-light p-3 text-lunar-ink shadow-[0_22px_60px_rgba(9,9,17,0.22)]">
+                {isAuthenticated ? (
+                  <>
+                    <div className="border-b border-lunar-sand px-3 pb-3">
+                      <p className="text-sm font-bold">
+                        Olá, {isAdmin ? user?.email : user?.name}
+                      </p>
+                      <p className="mt-1 text-xs text-[#6b5a48]">
+                        {isAdmin
+                          ? "Bem-vinda à sua loja."
+                          : "Acompanhe seus pedidos e dados da conta."}
+                      </p>
+                    </div>
 
-              <button
-                type="submit"
-                className="h-11 rounded-md bg-lunar-gold px-4 text-lg text-lunar-ink transition hover:bg-lunar-sand"
-                aria-label="Buscar produtos"
-              >
-                <SearchIcon className="h-5 w-5" />
-              </button>
+                    <Link
+                      to="/profile"
+                      onClick={closeMenu}
+                      className="mt-2 block rounded px-3 py-2 text-sm font-semibold transition hover:bg-lunar-sand/28"
+                    >
+                      Minha conta
+                    </Link>
 
-              {showSuggestions && searchTerm.trim().length >= 3 && (
-                <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded border border-lunar-sand bg-lunar-light shadow-lg">
-                  {searchSuggestions.length > 0 ? (
-                    searchSuggestions.map((product) => (
-                      <button
-                        type="button"
-                        key={product.id}
-                        data-result
-                        onClick={() => handleSuggestionClick(product)}
-                        className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-lunar-sand/25"
-                      >
-                        {product.image_url ? (
-                          <img
-                            src={getAssetUrl(product.image_url)}
-                            alt=""
-                            className="h-10 w-10 object-contain"
-                          />
-                        ) : (
-                          <span className="flex h-10 w-10 items-center justify-center rounded bg-lunar-sand/35 text-xs text-[#6b5a48]">
-                            Sem
-                          </span>
-                        )}
+                    {!isAdmin && (
+                      <>
+                        <Link
+                          to="/orders"
+                          onClick={closeMenu}
+                          className="block rounded px-3 py-2 text-sm font-medium text-[#6b5a48] transition hover:bg-lunar-sand/28 hover:text-lunar-ink"
+                        >
+                          Meus pedidos
+                        </Link>
 
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-lunar-ink">
-                            {product.name}
-                          </span>
-                          <span className="block text-xs text-zinc-500">
-                            R$ {Number(product.price).toFixed(2)}
-                          </span>
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="px-3 py-3 text-sm text-zinc-500">
-                      Nenhuma sugestão encontrada.
-                    </p>
-                  )}
-                </div>
-              )}
-            </form>
+                        <Link
+                          to="/addresses"
+                          onClick={closeMenu}
+                          className="block rounded px-3 py-2 text-sm font-medium text-[#6b5a48] transition hover:bg-lunar-sand/28 hover:text-lunar-ink"
+                        >
+                          Endereços
+                        </Link>
+                      </>
+                    )}
 
-            {!isStaff && (
-              <>
-                {categoryLinks.map((category) => (
-                  <Link
-                    key={category.key}
-                    to={category.to}
-                    onClick={closeMenu}
-                    className={mobileNavLinkClass(category.isActive)}
-                  >
-                    {category.label}
-                  </Link>
-                ))}
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="mt-2 block w-full border-t border-lunar-sand px-3 py-3 text-left text-sm font-semibold transition hover:bg-lunar-sand/18"
+                    >
+                      Sair
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="px-3 pb-3">
+                      <p className="text-sm font-bold">Acesse sua conta</p>
+                      <p className="mt-1 text-xs text-[#6b5a48]">
+                        Veja pedidos, favoritos e finalize compras mais rápido.
+                      </p>
+                    </div>
 
-                <Link
-                  to="/?allProducts=true"
-                  onClick={closeMenu}
-                  className="rounded px-4 py-3 font-semibold text-lunar-wine transition hover:bg-lunar-sand/24"
-                >
-                  Todos os produtos
-                </Link>
+                    <Link
+                      to="/login"
+                      onClick={closeMenu}
+                      className="primary-button block px-3 py-3 text-center text-sm"
+                    >
+                      Entrar
+                    </Link>
 
-                <Link to="/contact" onClick={closeMenu}>
-                  Contato
-                </Link>
-              </>
+                    <Link
+                      to="/register"
+                      onClick={closeMenu}
+                      className="mt-2 block rounded border border-lunar-sand px-3 py-3 text-center text-sm font-semibold transition hover:border-lunar-gold hover:bg-lunar-sand/18"
+                    >
+                      Criar conta
+                    </Link>
+                  </>
+                )}
+              </div>
             )}
+          </div>
 
-            <NavLink
+          {!isStaff && (
+            <Link
               to="/cart"
-              onClick={closeMenu}
-              className={({ isActive }) => mobileNavLinkClass(isActive)}
+              className="relative flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-lunar-sand/16"
+              aria-label={
+                itemsCount
+                  ? `Carrinho, ${itemsCount} ${itemsCount === 1 ? "item" : "itens"}`
+                  : "Carrinho"
+              }
             >
-              <span className="flex items-center gap-2">
-                <BagIcon className="h-5 w-5" />
-                Carrinho
-              </span>
+              <BagIcon className="h-8 w-8" />
               {itemsCount > 0 && (
-                <span className="ml-2 rounded-full bg-lunar-gold px-2 py-0.5 text-xs font-bold text-lunar-ink">
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-lunar-gold px-1 text-[10px] font-bold text-lunar-ink shadow">
                   {itemsCount}
                 </span>
               )}
-            </NavLink>
-
-            {isAuthenticated ? (
-              <>
+            </Link>
+          )}
+        </nav>
+      </div>
+      {!isStaff && (
+        <>
+          <CatalogNav key={location.key} close={closeMenu} />
+          <dialog
+            id="category-drawer"
+            aria-label="Categorias"
+            ref={drawer}
+            onCancel={closeMenu}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeMenu();
+            }}
+          >
+            <div className="min-h-full p-5">
+              <div className="flex items-center justify-between border-b border-[#b89562] pb-3">
+                <h2 className="font-display text-3xl font-bold">Categorias</h2>
+                <button
+                  type="button"
+                  aria-label="Fechar menu"
+                  className="h-11 w-11 text-3xl"
+                  onClick={closeMenu}
+                >
+                  ×
+                </button>
+              </div>
+              {isMenuOpen && <CatalogNav mobile close={closeMenu} />}
+              <nav
+                aria-label="Links da loja"
+                className="flex flex-col gap-1 text-sm"
+              >
+                <Link to="/contact" onClick={closeMenu} className="p-3">
+                  Contato
+                </Link>
                 <NavLink
                   to="/wishlist"
+                  onClick={closeMenu}
+                  className={({ isActive }) => mobileNavLinkClass(isActive)}
+                >
+                  Favoritos
+                </NavLink>
+                <NavLink
+                  to="/cart"
                   onClick={closeMenu}
                   className={({ isActive }) => mobileNavLinkClass(isActive)}
                 >
                   <span className="flex items-center gap-2">
-                    <HeartIcon className="h-5 w-5" />
-                    Favoritos
+                    <BagIcon className="h-5 w-5" />
+                    Carrinho
                   </span>
+                  {itemsCount > 0 && (
+                    <span className="ml-2 rounded-full bg-lunar-gold px-2 py-0.5 text-xs font-bold text-lunar-ink">
+                      {itemsCount}
+                    </span>
+                  )}
                 </NavLink>
 
-                {isStaff && (
+                {isAuthenticated ? (
                   <>
-                    <div className="mt-2 border-t border-lunar-sand pt-2 text-xs font-bold uppercase tracking-wide text-lunar-wine/70">
-                      Administração
+                    <div className="mt-2 rounded border border-lunar-sand bg-white/55 px-4 py-3 shadow-sm">
+                      <span className="block text-xs text-lunar-ink/58">
+                        Olá, {isAdmin ? user?.email : user?.name}
+                      </span>
+                      <span className="block text-sm font-bold text-lunar-wine">
+                        {isAdmin ? "Bem-vinda à sua loja" : "Minha conta"}
+                      </span>
                     </div>
 
                     <NavLink
-                      to="/admin"
+                      to="/profile"
                       onClick={closeMenu}
                       className={({ isActive }) => mobileNavLinkClass(isActive)}
                     >
-                      Dashboard
+                      Minha conta
                     </NavLink>
+
+                    {!isAdmin && (
+                      <>
+                        <NavLink
+                          to="/orders"
+                          onClick={closeMenu}
+                          className={({ isActive }) =>
+                            mobileNavLinkClass(isActive)
+                          }
+                        >
+                          Meus pedidos
+                        </NavLink>
+
+                        <NavLink
+                          to="/addresses"
+                          onClick={closeMenu}
+                          className={({ isActive }) =>
+                            mobileNavLinkClass(isActive)
+                          }
+                        >
+                          Endereços
+                        </NavLink>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="rounded px-4 py-3 text-left text-lunar-ink/78 transition hover:bg-lunar-sand/24 hover:text-lunar-wine"
+                    >
+                      Sair
+                    </button>
                   </>
-                )}
-
-                <div className="mt-2 rounded border border-lunar-sand bg-white/55 px-4 py-3 shadow-sm">
-                  <span className="block text-xs text-lunar-ink/58">
-                    Olá, {isAdmin ? user?.email : user?.name}
-                  </span>
-                  <span className="block text-sm font-bold text-lunar-wine">
-                    {isAdmin ? "Bem-vinda à sua loja" : "Minha conta"}
-                  </span>
-                </div>
-
-                <NavLink
-                  to="/profile"
-                  onClick={closeMenu}
-                  className={({ isActive }) => mobileNavLinkClass(isActive)}
-                >
-                  Minha conta
-                </NavLink>
-
-                {!isAdmin && (
+                ) : (
                   <>
-                    <NavLink
-                      to="/orders"
-                      onClick={closeMenu}
-                      className={({ isActive }) => mobileNavLinkClass(isActive)}
-                    >
-                      Meus pedidos
-                    </NavLink>
+                    <div className="mt-2 rounded border border-lunar-sand bg-white/55 px-4 py-3 shadow-sm">
+                      <span className="block text-xs text-lunar-ink/58">
+                        Entre ou cadastre-se
+                      </span>
+                      <span className="block text-sm font-bold text-lunar-wine">
+                        Minha conta
+                      </span>
+                    </div>
 
                     <NavLink
-                      to="/addresses"
+                      to="/login"
                       onClick={closeMenu}
                       className={({ isActive }) => mobileNavLinkClass(isActive)}
                     >
-                      Endereços
+                      Entrar
                     </NavLink>
+
+                    <Link
+                      to="/register"
+                      onClick={closeMenu}
+                      className="rounded bg-lunar-gold px-4 py-3 font-semibold text-lunar-ink transition hover:bg-lunar-sand"
+                    >
+                      Criar conta
+                    </Link>
                   </>
                 )}
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded px-4 py-3 text-left text-lunar-ink/78 transition hover:bg-lunar-sand/24 hover:text-lunar-wine"
-                >
-                  Sair
-                </button>
-              </>
-            ) : (
-              <>
-                <div className="mt-2 rounded border border-lunar-sand bg-white/55 px-4 py-3 shadow-sm">
-                  <span className="block text-xs text-lunar-ink/58">
-                    Entre ou cadastre-se
-                  </span>
-                  <span className="block text-sm font-bold text-lunar-wine">
-                    Minha conta
-                  </span>
-                </div>
-
-                <NavLink
-                  to="/login"
-                  onClick={closeMenu}
-                  className={({ isActive }) => mobileNavLinkClass(isActive)}
-                >
-                  Entrar
-                </NavLink>
-
-                <Link
-                  to="/register"
-                  onClick={closeMenu}
-                  className="rounded bg-lunar-gold px-4 py-3 font-semibold text-lunar-ink transition hover:bg-lunar-sand"
-                >
-                  Criar conta
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
+              </nav>
+            </div>
+          </dialog>
+        </>
       )}
     </header>
   );
