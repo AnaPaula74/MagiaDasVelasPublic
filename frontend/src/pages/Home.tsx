@@ -1,5 +1,4 @@
 import { ProductCard } from "../components/ProductCard";
-import { CategoryFilter } from "../components/CategoryFilter";
 import { useCategories } from "../hooks/useCategories";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -318,7 +317,21 @@ export function Home() {
                 </div>
               </div>
 
-              <CategoryFilter categories={categories} value={selectedCategoryId} onChange={selectCategory} />
+              <label className="min-w-0">
+                Categoria
+                <select
+                  className="field-control"
+                  value={selectedCategoryId}
+                  onChange={(e) => selectCategory(e.target.value)}
+                >
+                  <option value="">Todas as categorias</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
         </section>
