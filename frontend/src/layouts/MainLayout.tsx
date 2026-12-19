@@ -114,10 +114,39 @@ export function MainLayout() {
           <Outlet />
         </div>
         {!staff && (
-          <footer className="page-shell flex flex-wrap justify-center gap-6 text-lunar-wine underline">
-            <Link to="/about">Sobre a loja</Link>
-            <Link to="/contact">Contato e retirada</Link>
-            <a href={whatsapp()}>WhatsApp (22) 98154-2972</a>
+          <footer className="store-footer">
+            <div className="store-footer-grid">
+              <section className="store-footer-brand" aria-label="Magia das Velas">
+                <Link to="/" className="store-footer-logo">
+                  <img src="/logo-128.webp" alt="" />
+                  <span>Magia das Velas</span>
+                </Link>
+                <p>Artigos religiosos em Araruama, RJ</p>
+              </section>
+              <nav aria-label="A loja">
+                <h2>A loja</h2>
+                <Link to="/about">Sobre a loja</Link>
+                <Link to="/?allProducts=true">Todos os produtos</Link>
+                <Link to="/contact">Contato e retirada</Link>
+              </nav>
+              <nav aria-label="Minha conta">
+                <h2>Minha conta</h2>
+                <Link to="/orders">Meus pedidos</Link>
+                <Link to="/wishlist">Favoritos</Link>
+                <Link to="/cart">Carrinho</Link>
+              </nav>
+              <section className="store-footer-support">
+                <h2>Atendimento</h2>
+                <a className="store-footer-whatsapp" href={whatsapp()}>
+                  <span aria-hidden="true">◉</span> WhatsApp (22) 98154-2972
+                </a>
+                <p>Retirada na loja em Araruama</p>
+              </section>
+            </div>
+            <div className="store-footer-legal">
+              <span>© {new Date().getFullYear()} Magia das Velas. Todos os direitos reservados.</span>
+              <div><Link to="/about">Sobre a loja</Link><span aria-hidden="true">·</span><Link to="/contact">Contato</Link></div>
+            </div>
           </footer>
         )}
       </div>

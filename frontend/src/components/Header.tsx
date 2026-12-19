@@ -318,7 +318,7 @@ export function Header() {
                   </button>
 
                   {showSuggestions && searchTerm.trim().length >= 3 && (
-                    <div className="absolute left-0 right-0 top-11 z-[90] overflow-hidden rounded border border-lunar-sand bg-lunar-light text-lunar-ink shadow-[0_22px_55px_rgba(9,9,17,0.24)]">
+                    <div className="search-suggestions-menu absolute left-0 right-0 top-11 z-[90] overflow-hidden rounded border border-lunar-sand bg-lunar-light text-lunar-ink shadow-[0_22px_55px_rgba(9,9,17,0.24)]">
                       {searchSuggestions.length > 0 ? (
                         searchSuggestions.map((product) => (
                           <button
@@ -387,7 +387,7 @@ export function Header() {
               </button>
 
               {isAccountMenuOpen && (
-                <div className="absolute right-0 top-11 z-[90] w-72 overflow-hidden rounded border border-lunar-sand bg-lunar-light p-3 text-lunar-ink shadow-[0_22px_60px_rgba(9,9,17,0.22)]">
+                <div className="account-dropdown-menu absolute right-0 top-11 z-[90] w-72 overflow-hidden rounded border border-lunar-sand bg-lunar-light p-3 text-lunar-ink shadow-[0_22px_60px_rgba(9,9,17,0.22)]">
                   {isAuthenticated ? (
                     <>
                       <div className="border-b border-lunar-sand px-3 pb-3">
