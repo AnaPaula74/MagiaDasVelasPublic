@@ -10,75 +10,174 @@ Magia das Velas connects the customer journey and the store operation in one sys
 
 This repository is a public portfolio presentation. It contains source code and fictitious examples only; production credentials, customer data, logs and uploaded files are intentionally excluded.
 
-## Product tour
+## Product Tour
 
-These are real captures from the running interface used during validation. The gallery is grouped by journey so the project can be evaluated quickly.
+A customer can reserve candles for pickup while a cashier sells from the same inventory. The dashboard combines both channels and separates revenue from estimated profit. Jump to the [live sale walkthrough](#4-point-of-sale-pos), [dashboard](#6-administrative-dashboard) or [financial reports](#8-financial-management).
 
-### Header redesign · creme clássico
+> All screenshots come from the running application with fictional customers and transactions. No real payments were made. [Reproduce the tour locally](docs/demo/README.md).
 
-The customer header follows the Creme Clássico prototype: a cream top bar with the original logo, centred gold-bordered search, wine-coloured favourites/account/cart icons and a second category bar. Desktop uses elegant hover submenus; mobile keeps the accessible side drawer with Escape-to-close, focus return and real API categories.
+### 1. Storefront Experience
 
-![Magia das Velas cream header prototype with category submenu](docs/images/header-creme-prototype.png)
+The storefront adapts its navigation and featured collection to the available screen width.
 
-<details open>
-<summary><strong>01 · Customer journey</strong></summary>
-
-<p align="center"><strong>Home and menu</strong></p>
-<p align="center">
-  <img src="docs/images/home-desktop.png" alt="Magia das Velas home on desktop" width="70%" />
-  <img src="docs/images/home-mobile.png" alt="Magia das Velas home on mobile" width="20%" />
-</p>
-
-<p align="center"><strong>Catalogue and PDP</strong></p>
-<p align="center">
-  <img src="docs/images/catalog-desktop.png" alt="Product catalogue on desktop" width="48%" />
-  <img src="docs/images/pdp-desktop.png" alt="Product detail page on desktop" width="48%" />
-</p>
-
-<p align="center"><strong>Cart and checkout</strong></p>
-<p align="center">
-  <img src="docs/images/cart-desktop.png" alt="Cart on desktop" width="70%" />
-  <img src="docs/images/cart-mobile.png" alt="Cart on mobile" width="20%" />
-</p>
-</details>
+<a href="docs/images/storefront/home.png"><img src="docs/images/storefront/home.png" width="77%" alt="Desktop storefront with three featured candles"></a>
+<a href="docs/images/storefront/mobile.png"><img src="docs/images/storefront/mobile.png" width="21%" alt="Mobile home page and search bar"></a>
 
 <details>
-<summary><strong>02 · Admin operation</strong></summary>
+<summary>Explore storefront experience</summary>
 
-<p align="center">
-  <img src="docs/images/admin-dashboard-mobile.png" alt="Admin dashboard" width="23%" />
-  <img src="docs/images/admin-products-mobile.png" alt="Admin product management" width="23%" />
-  <img src="docs/images/admin-categories-mobile.png" alt="Admin category management" width="23%" />
-  <img src="docs/images/admin-orders-mobile.png" alt="Admin orders" width="23%" />
-</p>
-<p align="center">
-  <img src="docs/images/admin-stock-mobile.png" alt="Low stock alerts" width="23%" />
-  <img src="docs/images/admin-pricing-mobile.png" alt="Pricing simulator" width="23%" />
-</p>
+- [Tablet homepage](docs/images/storefront/tablet.png)
+- [Full catalogue](docs/images/storefront/catalog.png)
+- [Mobile catalogue](docs/images/storefront/mobile-catalog.png)
+- [Sign in](docs/images/storefront/login.png)
+- [Create an account](docs/images/storefront/register.png)
 
-<p align="center"><strong>Dashboard completo</strong></p>
-<p align="center">
-  <img src="docs/images/admin-dashboard-full.png" alt="Admin dashboard showing store management, reports, stock and cash opening" width="92%" />
-</p>
-
-<p align="center"><strong>PDV e abertura de caixa</strong></p>
-<p align="center">
-  <img src="docs/images/admin-pos-full.png" alt="Physical store point of sale with product search, order panel and payment methods" width="92%" />
-</p>
-
-The admin area also includes homepage/content editing, product costs and images, categories, online orders, physical-store orders, stock movements, financial control, profit reports, pricing simulation, customer encomendas and POS sales. The thumbnails above are entry points; the full screenshots document the operational context.
 </details>
 
+### 2. Product Discovery
+
+Shoppers can browse categories, search by name and check availability before adding a candle to the cart.
+
+<a href="docs/images/storefront/pdp.png"><img src="docs/images/storefront/pdp.png" width="100%" alt="Botanical candle with description, online price and available stock"></a>
+
 <details>
-<summary><strong>03 · Illustrative catalogue assets</strong></summary>
+<summary>Explore product discovery</summary>
 
-These three product images were generated with AI for portfolio presentation when commercial photography is unavailable. They are illustrative only and do not represent real inventory, prices or customer data. The site-ready copies live in `frontend/public/products/`.
+- [Mobile category menu](docs/images/storefront/menu.png)
+- [Aromatic candles filter](docs/images/storefront/category.png)
+- [Search suggestions](docs/images/storefront/search.png)
+- [Search results](docs/images/storefront/results.png)
+- [Item added to the cart](docs/images/storefront/added-pdp.png)
+- [Mobile purchase controls](docs/images/storefront/mobile-pdp.png)
 
-<p align="center">
-  <img src="docs/images/product-ai-amber.png" alt="Illustrative amber candle" width="30%" />
-  <img src="docs/images/product-ai-ceramic.png" alt="Illustrative botanical ceramic candle" width="30%" />
-  <img src="docs/images/product-ai-pillar.png" alt="Illustrative hand-painted pillar candle" width="30%" />
-</p>
+</details>
+
+### 3. Shopping Cart & Checkout
+
+Four candles total **R$ 214,60** online. Pickup creates a pending order. Customers can also request a delivery quote before ordering.
+
+<a href="docs/images/storefront/checkout.png"><img src="docs/images/storefront/checkout.png" width="100%" alt="Three products and four units ready for pickup checkout"></a>
+
+<details>
+<summary>Explore shopping cart & checkout</summary>
+
+- [Cart before fulfilment selection](docs/images/storefront/cart.png)
+- [Mobile cart and pickup](docs/images/storefront/mobile-cart.png)
+- [Delivery quote option](docs/images/storefront/delivery.png)
+- [Pix and Mercado Pago payment options](docs/images/storefront/payment.png)
+- [Pending order and line items](docs/images/storefront/confirmation.png)
+- [Customer profile](docs/images/storefront/profile.png)
+- [Saved address](docs/images/storefront/addresses.png)
+- [Customer order history](docs/images/storefront/orders.png)
+
+</details>
+
+### 4. Point of Sale (POS)
+
+The same basket costs **R$ 204,60** in store. Jardim de Sálvia sells for R$ 59,90 at the counter and R$ 69,90 online. The cashier receives **R$ 250,00** and returns **R$ 45,40**.
+
+<a href="docs/images/pos/sale.png"><img src="docs/images/pos/sale.png" width="100%" alt="Register with four candles, channel prices, cash received and calculated change"></a>
+
+<details>
+<summary>Explore point of sale (pos)</summary>
+
+- [Product lookup](docs/images/pos/search.png)
+- [First item](docs/images/pos/first-item.png)
+- [Basket before quantity change](docs/images/pos/basket.png)
+- [Discount with a reason, preview only](docs/images/pos/discount.png)
+- [Pix selection](docs/images/pos/pix.png)
+- [Card selection](docs/images/pos/card.png)
+- [Cash and change](docs/images/pos/change.png)
+- [Completed sale and receipt](docs/images/pos/receipt.png)
+- [In-store sales history](docs/images/pos/history.png)
+
+</details>
+
+### 5. Cash Register Management
+
+The shift opened with R$ 200,00. The sale increased the expected balance to **R$ 404,60**, matching the recorded closing balance.
+
+<a href="docs/images/pos/closing.png"><img src="docs/images/pos/closing.png" width="100%" alt="Register totals and end-of-shift closing form"></a>
+
+<details>
+<summary>Explore cash register management</summary>
+
+- [Closed register](docs/images/pos/closed.png)
+- [Opening float](docs/images/pos/opening.png)
+- [Active shift](docs/images/pos/open.png)
+
+</details>
+
+### 6. Administrative Dashboard
+
+Role-based access gives managers a view of both sales channels, recent orders, stock alerts and estimated profit.
+
+<a href="docs/images/admin/dashboard.png"><img src="docs/images/admin/dashboard.png" width="100%" alt="Management shortcuts, combined sales metrics and recent orders"></a>
+
+<details>
+<summary>Explore administrative dashboard</summary>
+
+- [Order management](docs/images/admin/orders.png)
+- [Pending orders filter](docs/images/admin/pending.png)
+- [Order contents and status controls](docs/images/admin/order-details.png)
+- [Custom orders](docs/images/admin/custom.png)
+- [Product creation and catalogue](docs/images/admin/products.png)
+- [Product image, costs and channel prices](docs/images/admin/edit.png)
+- [Category management](docs/images/admin/categories.png)
+- [Homepage banners and content](docs/images/admin/content.png)
+
+</details>
+
+### 7. Inventory Management
+
+The cashier sold one Jardim de Sálvia and the pickup order reserved another. Stock fell from six units to four, below the eight-unit threshold. The movement history shows each change.
+
+<a href="docs/images/inventory/stock.png"><img src="docs/images/inventory/stock.png" width="100%" alt="Low-stock warning and recent inventory movements"></a>
+
+<details>
+<summary>Explore inventory management</summary>
+
+- [Stock adjustment with a reason, preview only](docs/images/inventory/adjustment.png)
+- [Mobile movement history](docs/images/inventory/stock-mobile.png)
+
+</details>
+
+### 8. Financial Management
+
+Completed sales contributed **R$ 948,40** in estimated online profit and **R$ 659,10** in store. The report uses item costs. Operating expenses appear separately in the finance module.
+
+<a href="docs/images/finance/profit.png"><img src="docs/images/finance/profit.png" width="100%" alt="Estimated profit by channel and product"></a>
+
+<details>
+<summary>Explore financial management</summary>
+
+- [Revenue, expenses and upcoming bills](docs/images/finance/overview.png)
+- [Sales reports and operational indicators](docs/images/finance/sales.png)
+- [Pricing simulation by channel](docs/images/finance/pricing.png)
+- [Mobile financial overview](docs/images/finance/overview-mobile.png)
+- [Mobile reports](docs/images/finance/sales-mobile.png)
+- [Mobile pricing inputs](docs/images/finance/pricing-mobile.png)
+
+</details>
+
+### 9. Responsive Experience
+
+Managers can check performance, inspect an order and review profitability on a phone.
+
+<a href="docs/images/admin/dashboard-mobile.png"><img src="docs/images/admin/dashboard-mobile.png" width="32%" alt="Mobile management dashboard"></a>
+<a href="docs/images/admin/order-details-mobile.png"><img src="docs/images/admin/order-details-mobile.png" width="32%" alt="Mobile order and fulfilment status"></a>
+<a href="docs/images/finance/profit-mobile.png"><img src="docs/images/finance/profit-mobile.png" width="32%" alt="Mobile profit breakdown"></a>
+
+<details>
+<summary>Explore responsive experience</summary>
+
+- [Product form](docs/images/admin/products-mobile.png)
+- [Categories](docs/images/admin/categories-mobile.png)
+- [Store content](docs/images/admin/content-mobile.png)
+- [Orders](docs/images/admin/orders-mobile.png)
+- [Custom orders](docs/images/admin/custom-mobile.png)
+- [Physical sales](docs/images/pos/history-mobile.png)
+
 </details>
 
 ## Functional scope
