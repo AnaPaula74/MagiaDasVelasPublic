@@ -9,16 +9,12 @@ import { getProducts } from "../services/productService";
 
 import type { Product } from "../types/product";
 
-const fallbackCategories = [
-  "Imagens personalizadas",
-  "Velas artesanais",
-  "Sabão artesanal",
-  "Kit de banhos",
-  "Banhos Completos",
-  "Encomendas",
-  "Loja virtual",
-  "Kit Orixás",
-  "Kit Entidades",
+const categoryGroupDefinitions = [
+  { key: "velas", label: "Velas", matches: /vela/i },
+  { key: "incensos", label: "Incensos", matches: /incenso/i },
+  { key: "ervas", label: "Ervas", matches: /erva|chá|banho/i },
+  { key: "defumadores", label: "Defumadores", matches: /defumador/i },
+  { key: "baralhos", label: "Baralhos", matches: /baralho/i },
 ];
 
 function categoryLinkClass(isActive: boolean, isScrolled: boolean) {
@@ -123,6 +119,9 @@ export function Header() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(null);
+  const [groupProducts, setGroupProducts] = useState<Record<string, Product[]>>({});
+  const [loadingGroup, setLoadingGroup] = useState<string | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const categories = useCategories();
 
@@ -131,23 +130,36 @@ export function Header() {
   const isStaff = isAdmin || isCashier;
   const homePath = isAdmin ? "/admin" : isCashier ? "/admin/pos" : "/";
   const selectedCategoryId = new URLSearchParams(location.search).get("categoryId") ?? "";
-  const categoryLinks = categories.length
-    ? categories.map((category) => ({
+  const categoryGroups = categoryGroupDefinitions.map((definition) => ({
+    ...definition,
+    items: categories
+      .filter((category) => definition.matches.test(category.name))
+      .map((category) => ({
         key: String(category.id),
         label: category.name,
         to: `/?categoryId=${category.id}`,
         isActive:
           location.pathname === "/" &&
           selectedCategoryId === String(category.id),
-      }))
-    : fallbackCategories.map((category) => ({
-        key: `fallback-${category}`,
-        label: category,
-        to: `/?search=${encodeURIComponent(category)}`,
-        isActive:
-          location.pathname === "/" &&
-          new URLSearchParams(location.search).get("search") === category,
-      }));
+      })),
+  }));
+
+  async function loadProductsForGroup(key: string, label: string) {
+    if (groupProducts[key] || loadingGroup === key) return;
+    setLoadingGroup(key);
+    try {
+      const products = await getProducts({ search: label, limit: 10, page: 1 });
+      setGroupProducts((current) => ({ ...current, [key]: products }));
+    } catch {
+      setGroupProducts((current) => ({ ...current, [key]: [] }));
+    } finally {
+      setLoadingGroup((current) => (current === key ? null : current));
+    }
+  }
+
+  function openCategoryGroup(key: string, label: string, hasCategories: boolean) {
+    if (!hasCategories) void loadProductsForGroup(key, label);
+  }
 
   function closeMenu() {
     setIsMenuOpen(false);
@@ -480,16 +492,42 @@ export function Header() {
       <div className="relative z-40 border-b border-white/10 bg-lunar-ink/42 text-[#7d1f2d] backdrop-blur-md">
         <div className="flex min-h-[66px] w-full items-center justify-between gap-6 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:px-20">
         <nav className="hidden min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[11px] font-semibold uppercase tracking-[0.02em] lg:flex xl:gap-x-6">
-          {categoryLinks.map((category) => (
-              <Link
-                key={category.key}
-                to={category.to}
-                onClick={closeMenu}
-                className={categoryLinkClass(category.isActive, isScrolled)}
+          {categoryGroups.map((group) => {
+            const isActive = group.items.some((item) => item.isActive);
+            const hasSubcategories = group.items.length > 0;
+            return (
+              <div
+                key={group.key}
+                className="group relative py-5"
+                onMouseEnter={() => openCategoryGroup(group.key, group.label, hasSubcategories)}
               >
-                {category.label}
-              </Link>
-            ))}
+                <Link
+                  to={group.items[0]?.to ?? `/?search=${encodeURIComponent(group.label)}`}
+                  onClick={closeMenu}
+                  className={`${categoryLinkClass(isActive, isScrolled)} inline-flex items-center gap-1.5`}
+                  aria-haspopup="true"
+                >
+                  {group.label}
+                  <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m3 6 5 5 5-5" /></svg>
+                </Link>
+                <div className="invisible absolute left-0 top-full z-[90] min-w-56 translate-y-1 rounded-b-lg border border-lunar-gold/55 bg-lunar-light p-2 opacity-0 shadow-[0_14px_32px_rgba(52,35,38,0.18)] transition duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                  {hasSubcategories ? group.items.map((item) => (
+                    <Link key={item.key} to={item.to} onClick={closeMenu} className="block rounded px-3 py-2.5 text-left text-sm normal-case tracking-normal text-lunar-ink transition hover:bg-lunar-sand/35 hover:text-lunar-wine">
+                      {item.label}
+                    </Link>
+                  )) : loadingGroup === group.key ? (
+                    <p className="px-3 py-2.5 text-sm normal-case tracking-normal text-lunar-ink/65">Carregando produtos…</p>
+                  ) : groupProducts[group.key]?.length ? groupProducts[group.key].map((product) => (
+                    <Link key={product.id} to={`/products/${product.id}`} onClick={closeMenu} className="block rounded px-3 py-2.5 text-left text-sm normal-case tracking-normal text-lunar-ink transition hover:bg-lunar-sand/35 hover:text-lunar-wine">
+                      {product.name}
+                    </Link>
+                  )) : (
+                    <p className="px-3 py-2.5 text-sm normal-case tracking-normal text-lunar-ink/65">Nenhum produto encontrado.</p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
           <div className="hidden items-center justify-end gap-4 text-[11px] font-semibold uppercase tracking-[0.02em] text-[#7d1f2d] md:flex">
@@ -603,16 +641,48 @@ export function Header() {
 
             {!isStaff && (
               <>
-                {categoryLinks.map((category) => (
-                  <Link
-                    key={category.key}
-                    to={category.to}
-                    onClick={closeMenu}
-                    className={mobileNavLinkClass(category.isActive)}
-                  >
-                    {category.label}
-                  </Link>
-                ))}
+                {categoryGroups.map((group) => {
+                  const isExpanded = expandedMobileGroup === group.key;
+                  const hasSubcategories = group.items.length > 0;
+                  return (
+                    <div key={group.key} className="overflow-hidden rounded border border-lunar-sand/75">
+                      <div className="flex items-center">
+                        <Link
+                          to={group.items[0]?.to ?? `/?search=${encodeURIComponent(group.label)}`}
+                          onClick={closeMenu}
+                          className="flex-1 px-4 py-3 font-semibold text-lunar-ink hover:bg-lunar-sand/24 hover:text-lunar-wine"
+                        >
+                          {group.label}
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label={`${isExpanded ? "Recolher" : "Expandir"} ${group.label}`}
+                          aria-expanded={isExpanded}
+                          onClick={() => {
+                            setExpandedMobileGroup(isExpanded ? null : group.key);
+                            openCategoryGroup(group.key, group.label, hasSubcategories);
+                          }}
+                          className="mr-2 flex h-10 w-10 items-center justify-center rounded text-lunar-wine hover:bg-lunar-sand/35"
+                        >
+                          <svg aria-hidden="true" viewBox="0 0 16 16" className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m3 6 5 5 5-5" /></svg>
+                        </button>
+                      </div>
+                      {isExpanded && (
+                        <div className="border-t border-lunar-sand/75 bg-white/50 px-2 py-1">
+                          {hasSubcategories ? group.items.map((item) => (
+                            <Link key={item.key} to={item.to} onClick={closeMenu} className="block rounded px-3 py-2.5 text-sm text-lunar-ink/85 hover:bg-lunar-sand/35 hover:text-lunar-wine">{item.label}</Link>
+                          )) : loadingGroup === group.key ? (
+                            <p className="px-3 py-2.5 text-sm text-lunar-ink/65">Carregando produtos…</p>
+                          ) : groupProducts[group.key]?.length ? groupProducts[group.key].map((product) => (
+                            <Link key={product.id} to={`/products/${product.id}`} onClick={closeMenu} className="block rounded px-3 py-2.5 text-sm text-lunar-ink/85 hover:bg-lunar-sand/35 hover:text-lunar-wine">{product.name}</Link>
+                          )) : (
+                            <p className="px-3 py-2.5 text-sm text-lunar-ink/65">Nenhum produto encontrado.</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
 
                 <Link
                   to="/?allProducts=true"
