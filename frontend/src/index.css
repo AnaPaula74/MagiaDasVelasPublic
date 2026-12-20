@@ -141,6 +141,25 @@
     @apply rounded border border-red-600 px-5 py-2 font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  .promo-message-viewport {
+    position: relative;
+  }
+
+  .promo-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(0.45rem);
+    animation: promo-message-fade 6s ease-in-out infinite;
+    white-space: nowrap;
+  }
+
+  .promo-message-second {
+    animation-delay: 3s;
+  }
 }
 
 @keyframes page-enter {
@@ -152,6 +171,33 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes promo-message-fade {
+  0%,
+  42%,
+  100% {
+    opacity: 0;
+    transform: translateY(0.45rem);
+  }
+
+  8%,
+  34% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-message {
+    animation: none;
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  .promo-message-first {
+    opacity: 1;
   }
 }
 
@@ -195,11 +241,6 @@
   }
 }
 
-:root {
-  --brand-action: #7d1f2d;
-  --brand-copy: #6f6256;
-  --card-radius: .5rem;
-}
 :focus-visible {
   outline: 3px solid var(--color-wine) !important;
   outline-offset: 3px;
@@ -209,10 +250,4 @@
 main { overflow-wrap: anywhere; }
 main :where(.grid, .flex) > * { min-width: 0; }
 main :where(input, select, textarea) { max-width: 100%; }
-main .page-eyebrow { color: var(--brand-action); }
 main .overflow-x-auto { max-width: 100%; }
-main .product-card { border-radius: var(--card-radius); }
-main .product-card p { color: var(--brand-copy); }
-@media (max-width: 480px) {
-  main .secondary-button { padding-inline: .75rem; }
-}

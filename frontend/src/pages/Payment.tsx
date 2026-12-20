@@ -214,7 +214,7 @@ export function Payment() {
           </h1>
 
           {order && (
-            <p className="mt-2 font-semibold">
+            <p className="mt-2 text-[#6f6256]">
               Total do pedido · {money(order.total)}
             </p>
           )}

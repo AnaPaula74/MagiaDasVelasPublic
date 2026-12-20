@@ -313,7 +313,7 @@ export function AdminProducts() {
 
   return (
     <main className="page-shell">
-      <section className="mx-auto grid max-w-7xl gap-8 grid-cols-1 xl:grid-cols-[420px_minmax(0,1fr)]">
+      <section className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[460px_1fr]">
         <div>
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-[#070914]">Produtos</h1>
@@ -592,7 +592,7 @@ export function AdminProducts() {
                   }}
                 />
 
-                <p id="product-format" className="text-sm">
+                <p id="product-format" className="mt-1 text-xs text-red-600">
                   JPEG, PNG ou WebP até 2 MB.
                 </p>
                 {imageError && (
@@ -644,7 +644,7 @@ export function AdminProducts() {
             Produtos cadastrados
           </h2>
 
-          <div className="surface-card mb-5 grid gap-3 rounded-lg p-4 md:grid-cols-[minmax(0,1fr)_190px_auto]">
+          <div className="surface-card mb-5 grid gap-3 rounded-lg p-4 sm:grid-cols-[1fr_220px_auto]">
             <input
               type="text"
               value={search}
@@ -715,7 +715,7 @@ export function AdminProducts() {
                 .map((product) => (
                   <article
                     key={product.id}
-                    className="surface-card grid grid-cols-1 gap-4 rounded-lg p-4 sm:grid-cols-[7rem_minmax(0,1fr)]"
+                    className="surface-card flex flex-col gap-4 rounded-lg p-4 sm:flex-row"
                   >
                     {product.image_url ? (
                       <img
@@ -759,7 +759,7 @@ export function AdminProducts() {
                         </p>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-3">
+                      <div className="mt-4 flex gap-3">
                         <button
                           type="button"
                           onClick={() => handleEdit(product)}

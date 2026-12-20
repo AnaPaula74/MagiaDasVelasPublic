@@ -1,7 +1,7 @@
-import { getAssetUrl } from "../utils/assets";
-import { useCategories } from "../hooks/useCategories";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useCategories } from "../hooks/useCategories";
+import { getAssetUrl } from "../utils/assets";
 
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
@@ -9,11 +9,16 @@ import { getProducts } from "../services/productService";
 
 import type { Product } from "../types/product";
 
-function categoryLinkClass(isActive: boolean) {
-  return (
-    "max-w-full [overflow-wrap:anywhere] pb-1 hover:underline " +
-    (isActive ? "border-b border-lunar-wine" : "")
-  );
+function categoryLinkClass(isActive: boolean, isScrolled: boolean) {
+  if (isScrolled) {
+    return isActive
+      ? "border-b border-[#c99a62] pb-1 !text-white"
+      : "pb-1 !text-white transition hover:border-b hover:border-[#c99a62]";
+  }
+
+  return isActive
+    ? "border-b border-[#c99a62] pb-1 text-[#7d1f2d]"
+    : "pb-1 text-[#7d1f2d]/82 transition hover:border-b hover:border-[#c99a62] hover:text-[#7d1f2d]";
 }
 
 function mobileNavLinkClass(isActive: boolean) {
@@ -105,44 +110,21 @@ export function Header() {
   const [searchSuggestions, setSearchSuggestions] = useState<Product[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const categories = useCategories();
 
   const isAdmin = user?.role === "admin";
   const isCashier = user?.role === "cashier";
   const isStaff = isAdmin || isCashier;
   const homePath = isAdmin ? "/admin" : isCashier ? "/admin/pos" : "/";
-  const categories = useCategories();
+  const selectedCategoryId = new URLSearchParams(location.search).get("categoryId") ?? "";
   const categoryLinks = categories.map((category) => ({
     key: String(category.id),
     label: category.name,
-    to: "/?categoryId=" + category.id,
-    isActive:
-      location.pathname === "/" &&
-      new URLSearchParams(location.search).get("categoryId") ===
-        String(category.id),
+    to: `/?categoryId=${category.id}`,
+    isActive: location.pathname === "/" && selectedCategoryId === String(category.id),
   }));
-
-  function searchKeys(event: React.KeyboardEvent<HTMLFormElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      event.currentTarget.querySelector("input")?.focus();
-      setShowSuggestions(false);
-      return;
-    }
-    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
-    const buttons = Array.from(
-      event.currentTarget.querySelectorAll<HTMLButtonElement>(
-        "button[data-result]",
-      ),
-    );
-    if (!buttons.length) return;
-    event.preventDefault();
-    const i = buttons.findIndex((button) => button === document.activeElement);
-    buttons[
-      (i + (event.key === "ArrowDown" ? 1 : i < 0 ? 0 : -1) + buttons.length) %
-        buttons.length
-    ].focus();
-  }
 
   function closeMenu() {
     setIsMenuOpen(false);
@@ -150,9 +132,33 @@ export function Header() {
   }
 
   useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [isAccountMenuOpen]);
+
+  useEffect(() => {
     const params = new URLSearchParams(location.search);
     setSearchTerm(params.get("search") ?? "");
   }, [location.search]);
+
+  useEffect(() => {
+    function handleScroll() {
+      setIsScrolled(window.scrollY > 8);
+    }
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const trimmedSearch = searchTerm.trim();
@@ -207,7 +213,15 @@ export function Header() {
   }
 
   function handleSuggestionClick(product: Product) {
-    navigate("/products/" + product.id);
+    const params = new URLSearchParams({
+      search: product.name,
+    });
+
+    navigate({
+      pathname: "/",
+      search: params.toString(),
+    });
+    setSearchTerm(product.name);
     setShowSuggestions(false);
     closeMenu();
   }
@@ -219,15 +233,7 @@ export function Header() {
   }
 
   return (
-    <header
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          if (isMenuOpen) document.getElementById("menu-toggle")?.focus();
-          closeMenu();
-        }
-      }}
-      className="sticky top-0 z-40 shadow-[0_10px_24px_rgba(9,9,17,0.2)]"
-    >
+    <header className="sticky top-0 z-40 shadow-[0_10px_24px_rgba(9,9,17,0.2)]">
       <div className="relative z-[70] bg-[#7d1f2d] text-lunar-light">
         <div className="relative flex min-h-[54px] w-full items-center justify-center px-4 sm:px-6 lg:px-20">
           <Link
@@ -236,37 +242,40 @@ export function Header() {
             className="absolute left-4 top-1/2 flex -translate-y-1/2 shrink-0 items-center gap-3 text-lg font-bold tracking-normal text-lunar-light sm:left-6 sm:text-xl lg:left-20"
           >
             <img
-              src="/logo-128.webp"
+              src="/logo-magia-das-velas.png"
               alt="Logo Magia das Velas"
               className="h-10 w-10 rounded-full border border-lunar-light/55 object-cover shadow-sm"
             />
-            <span className="font-display text-xl font-bold leading-none tracking-normal sm:text-3xl">
+            <span className="hidden font-display text-3xl font-bold leading-none tracking-normal sm:inline">
               Magia das Velas
             </span>
           </Link>
+
+          {!isStaff && (
+            <div className="promo-message-viewport mx-24 flex h-4 w-full max-w-[360px] items-center justify-center overflow-hidden text-center text-[10px] font-medium uppercase tracking-[0.08em] sm:text-xs lg:mx-80">
+              <span className="promo-message promo-message-first">
+                Frete grátis em compras acima de R$ 250
+              </span>
+              <span className="promo-message promo-message-second">
+                Compra 100% segura
+              </span>
+            </div>
+          )}
 
           <div className="absolute right-4 top-1/2 flex -translate-y-1/2 shrink-0 items-center justify-end gap-3 sm:right-6 sm:gap-4 lg:right-20">
             {!isStaff && (
               <>
                 <form
                   onSubmit={handleSearchSubmit}
-                  onKeyDown={searchKeys}
-                  onBlur={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget))
-                      setShowSuggestions(false);
-                  }}
                   className="relative hidden w-[220px] lg:block xl:w-[240px]"
                 >
                   <span className="sr-only">Buscar produtos</span>
                   <input
                     type="search"
                     value={searchTerm}
-                    onChange={(event) => {
-                      setShowSuggestions(true);
-                      setSearchTerm(event.target.value);
-                    }}
+                    onChange={(event) => setSearchTerm(event.target.value)}
                     onFocus={() => setShowSuggestions(true)}
-                    aria-label="Buscar produtos"
+                    onBlur={() => window.setTimeout(() => setShowSuggestions(false), 120)}
                     placeholder="Digite sua busca"
                     maxLength={80}
                     className="h-9 w-full rounded-md border border-lunar-sand/55 bg-white/92 px-3 pr-10 text-sm text-lunar-ink outline-none transition placeholder:text-lunar-ink/55 focus:border-lunar-sand focus:bg-white focus:shadow-[0_0_0_3px_rgba(216,184,143,0.18)]"
@@ -286,8 +295,10 @@ export function Header() {
                           <button
                             type="button"
                             key={product.id}
-                            data-result
-                            onClick={() => handleSuggestionClick(product)}
+                            onMouseDown={(event) => {
+                              event.preventDefault();
+                              handleSuggestionClick(product);
+                            }}
                             className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-lunar-sand/25"
                           >
                             {product.image_url ? (
@@ -331,11 +342,7 @@ export function Header() {
               </>
             )}
 
-            <div
-              className={
-                isStaff ? "relative block" : "relative hidden sm:block"
-              }
-            >
+            <div ref={accountRef} className={isStaff ? "relative block" : "relative hidden sm:block"}>
               <button
                 type="button"
                 onClick={() => setIsAccountMenuOpen((current) => !current)}
@@ -403,8 +410,7 @@ export function Header() {
                       <div className="px-3 pb-3">
                         <p className="text-sm font-bold">Acesse sua conta</p>
                         <p className="mt-1 text-xs text-[#6b5a48]">
-                          Veja pedidos, favoritos e finalize compras mais
-                          rápido.
+                          Veja pedidos, favoritos e finalize compras mais rápido.
                         </p>
                       </div>
 
@@ -433,11 +439,7 @@ export function Header() {
               <Link
                 to="/cart"
                 className="relative flex h-9 w-9 items-center justify-center rounded-full text-lunar-light transition hover:bg-lunar-sand/16"
-                aria-label={
-                  itemsCount
-                    ? `Carrinho, ${itemsCount} ${itemsCount === 1 ? "item" : "itens"}`
-                    : "Carrinho"
-                }
+                aria-label="Carrinho"
               >
                 <BagIcon className="h-[25px] w-[25px]" />
                 {itemsCount > 0 && (
@@ -452,84 +454,73 @@ export function Header() {
       </div>
 
       {!isStaff && (
-        <div className="relative z-40 border-b border-lunar-sand bg-lunar-light text-lunar-wine">
-          <div className="flex min-h-[66px] w-full items-center justify-between gap-6 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:px-20">
-            <nav className="hidden max-h-28 overflow-y-auto min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[11px] font-semibold uppercase tracking-[0.02em] lg:flex xl:gap-x-6">
-              {categoryLinks.map((category) => (
-                <Link
-                  key={category.key}
-                  to={category.to}
-                  onClick={closeMenu}
-                  className={categoryLinkClass(category.isActive)}
-                >
-                  {category.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hidden items-center justify-end gap-4 text-[11px] font-semibold uppercase tracking-[0.02em] text-[#7d1f2d] md:flex">
+      <div className="relative z-40 border-b border-white/10 bg-lunar-ink/42 text-[#7d1f2d] backdrop-blur-md">
+        <div className="flex min-h-[66px] w-full items-center justify-between gap-6 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:px-20">
+        <nav className="hidden min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[11px] font-semibold uppercase tracking-[0.02em] lg:flex xl:gap-x-6">
+          {categoryLinks.map((category) => (
               <Link
-                to="/?allProducts=true"
+                key={category.key}
+                to={category.to}
                 onClick={closeMenu}
-                className="hover:underline"
+                className={categoryLinkClass(category.isActive, isScrolled)}
               >
-                Todos os produtos
+                {category.label}
               </Link>
+            ))}
+        </nav>
 
-              <Link to="/contact" onClick={closeMenu}>
-                Contato
-              </Link>
-            </div>
+          <div className="hidden items-center justify-end gap-4 text-[11px] font-semibold uppercase tracking-[0.02em] text-[#7d1f2d] md:flex">
+            <Link
+              to="/?allProducts=true"
+              onClick={closeMenu}
+              className={`transition ${
+                isScrolled
+                  ? "text-white hover:text-lunar-sand"
+                  : "text-[#7d1f2d] hover:text-lunar-sand"
+              }`}
+            >
+              Todos os produtos
+            </Link>
 
-            <button
-              type="button"
-              className="order-last flex min-h-11 items-center gap-2 text-sm font-semibold md:hidden"
-              onClick={() => {
-                setIsMenuOpen(true);
-                requestAnimationFrame(() =>
-                  document.getElementById("mobile-search")?.focus(),
-                );
-              }}
+            <Link
+              to="/?promotion=true"
+              onClick={closeMenu}
+              className={`border-l pl-4 transition ${
+                isScrolled
+                  ? "border-white/35 text-white hover:text-lunar-sand"
+                  : "border-[#7d1f2d]/35 text-[#7d1f2d] hover:text-lunar-sand"
+              }`}
             >
-              <SearchIcon className="h-5 w-5" />
-              Buscar produtos
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen((current) => !current)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#7d1f2d]/35 bg-[#7d1f2d]/10 text-[#7d1f2d] shadow-sm lg:hidden"
-              id="menu-toggle"
-              aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? "✕" : "☰"}
-            </button>
+              Promoções
+            </Link>
           </div>
+
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((current) => !current)}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#7d1f2d]/35 bg-[#7d1f2d]/10 text-[#7d1f2d] shadow-sm lg:hidden"
+          aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? "✕" : "☰"}
+        </button>
         </div>
+      </div>
       )}
 
       {isMenuOpen && (
-        <div className="max-h-[calc(100dvh-120px)] overflow-y-auto border-t border-lunar-sand bg-lunar-light px-4 py-4 text-lunar-ink shadow-[0_16px_40px_rgba(9,9,17,0.16)] backdrop-blur lg:hidden">
+        <div className="border-t border-lunar-sand bg-lunar-light/98 px-4 py-4 text-lunar-ink shadow-[0_16px_40px_rgba(9,9,17,0.16)] backdrop-blur lg:hidden">
           <nav className="mx-auto flex max-w-6xl flex-col gap-2 text-sm font-medium">
             <form
               onSubmit={handleSearchSubmit}
-              onKeyDown={searchKeys}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget))
-                  setShowSuggestions(false);
-              }}
               className="relative mb-3 flex gap-2"
             >
               <input
-                id="mobile-search"
                 type="search"
                 value={searchTerm}
-                onChange={(event) => {
-                  setShowSuggestions(true);
-                  setSearchTerm(event.target.value);
-                }}
+                onChange={(event) => setSearchTerm(event.target.value)}
                 onFocus={() => setShowSuggestions(true)}
-                aria-label="Buscar produtos"
+                onBlur={() => window.setTimeout(() => setShowSuggestions(false), 120)}
                 placeholder="Digite sua busca"
                 maxLength={80}
                 className="h-11 min-w-0 flex-1 rounded-md border border-lunar-sand bg-white/70 px-4 text-sm text-lunar-ink outline-none placeholder:text-lunar-ink/55 focus:border-lunar-gold"
@@ -550,8 +541,10 @@ export function Header() {
                       <button
                         type="button"
                         key={product.id}
-                        data-result
-                        onClick={() => handleSuggestionClick(product)}
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          handleSuggestionClick(product);
+                        }}
                         className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-lunar-sand/25"
                       >
                         {product.image_url ? (
@@ -606,8 +599,12 @@ export function Header() {
                   Todos os produtos
                 </Link>
 
-                <Link to="/contact" onClick={closeMenu}>
-                  Contato
+                <Link
+                  to="/?promotion=true"
+                  onClick={closeMenu}
+                  className="rounded px-4 py-3 font-semibold text-lunar-wine transition hover:bg-lunar-sand/24"
+                >
+                  Promoções
                 </Link>
               </>
             )}
@@ -650,7 +647,9 @@ export function Header() {
                     <NavLink
                       to="/admin"
                       onClick={closeMenu}
-                      className={({ isActive }) => mobileNavLinkClass(isActive)}
+                      className={({ isActive }) =>
+                        mobileNavLinkClass(isActive)
+                      }
                     >
                       Dashboard
                     </NavLink>

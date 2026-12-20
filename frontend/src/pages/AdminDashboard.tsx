@@ -36,6 +36,7 @@ export function AdminDashboard() {
   const [latestOrders, setLatestOrders] = useState<AdminOrder[]>([]);
 
   const [loading, setLoading] = useState(true);
+  const [detailsLoading, setDetailsLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -45,21 +46,19 @@ export function AdminDashboard() {
   async function loadDashboard() {
     try {
       setLoading(true);
+      setDetailsLoading(false);
       setError("");
+      const statsData = await getDashboardStats();
+      setStats(statsData);
+      setLoading(false);
 
-      const [
-        statsData,
-        executiveData,
-        productsData,
-        ordersData,
-      ] = await Promise.all([
-        getDashboardStats(),
+      setDetailsLoading(true);
+      const [executiveData, productsData, ordersData] = await Promise.all([
         getExecutiveDashboard(),
         getInventory(),
         getAdminOrders(),
       ]);
 
-      setStats(statsData);
       setExecutive(executiveData);
       setProducts(productsData);
       setLatestOrders(ordersData);
@@ -67,6 +66,7 @@ export function AdminDashboard() {
       setError("Não foi possível carregar o dashboard.");
     } finally {
       setLoading(false);
+      setDetailsLoading(false);
     }
   }
 
@@ -274,7 +274,7 @@ export function AdminDashboard() {
               ))}
             </section>
 
-            <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+            <section className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
               <div className="surface-card rounded-lg p-6">
                 <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -292,7 +292,9 @@ export function AdminDashboard() {
                   </Link>
                 </div>
 
-                {lowStockProducts.length === 0 ? (
+                {detailsLoading ? (
+                  <p className="rounded-lg border border-lunar-sand bg-lunar-light/70 p-4 text-sm text-[#6f6256]">Carregando estoque...</p>
+                ) : lowStockProducts.length === 0 ? (
                   <p className="rounded-lg border border-lunar-sand bg-lunar-light/70 p-4 text-sm text-[#6f6256]">
                     Nenhum produto em alerta no momento.
                   </p>
@@ -337,7 +339,9 @@ export function AdminDashboard() {
                   </Link>
                 </div>
 
-                {recentEncomendas.length === 0 ? (
+                {detailsLoading ? (
+                  <p className="rounded-lg border border-lunar-sand bg-lunar-light/70 p-4 text-sm text-[#6f6256]">Carregando pedidos...</p>
+                ) : recentEncomendas.length === 0 ? (
                   <p className="rounded-lg border border-lunar-sand bg-lunar-light/70 p-4 text-sm text-[#6f6256]">
                     Nenhuma encomenda encontrada.
                   </p>
@@ -382,7 +386,7 @@ export function AdminDashboard() {
               </div>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[
+                {detailsLoading ? <p className="mt-5 rounded-lg border border-lunar-sand bg-white/65 p-4 text-sm text-[#6f6256]">Calculando indicadores...</p> : [
                   ["Faturamento hoje", executive?.today.totalSales ?? 0],
                   ["Lucro hoje", executive?.today.totalProfit ?? 0],
                   ["Pedidos hoje", executive?.today.totalOrders ?? 0],
