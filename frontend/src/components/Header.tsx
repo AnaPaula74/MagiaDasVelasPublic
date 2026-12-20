@@ -9,6 +9,18 @@ import { getProducts } from "../services/productService";
 
 import type { Product } from "../types/product";
 
+const fallbackCategories = [
+  "Imagens personalizadas",
+  "Velas artesanais",
+  "Sabão artesanal",
+  "Kit de banhos",
+  "Banhos Completos",
+  "Encomendas",
+  "Loja virtual",
+  "Kit Orixás",
+  "Kit Entidades",
+];
+
 function categoryLinkClass(isActive: boolean, isScrolled: boolean) {
   if (isScrolled) {
     return isActive
@@ -119,12 +131,23 @@ export function Header() {
   const isStaff = isAdmin || isCashier;
   const homePath = isAdmin ? "/admin" : isCashier ? "/admin/pos" : "/";
   const selectedCategoryId = new URLSearchParams(location.search).get("categoryId") ?? "";
-  const categoryLinks = categories.map((category) => ({
-    key: String(category.id),
-    label: category.name,
-    to: `/?categoryId=${category.id}`,
-    isActive: location.pathname === "/" && selectedCategoryId === String(category.id),
-  }));
+  const categoryLinks = categories.length
+    ? categories.map((category) => ({
+        key: String(category.id),
+        label: category.name,
+        to: `/?categoryId=${category.id}`,
+        isActive:
+          location.pathname === "/" &&
+          selectedCategoryId === String(category.id),
+      }))
+    : fallbackCategories.map((category) => ({
+        key: `fallback-${category}`,
+        label: category,
+        to: `/?search=${encodeURIComponent(category)}`,
+        isActive:
+          location.pathname === "/" &&
+          new URLSearchParams(location.search).get("search") === category,
+      }));
 
   function closeMenu() {
     setIsMenuOpen(false);
