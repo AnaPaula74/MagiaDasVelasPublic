@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Categories } from "../hooks/useCategories";
 import { getCategories } from "../services/categoryService";
 import type { Category } from "../types/category";
-import { whatsapp } from "../utils/store";
 
 export function MainLayout() {
   const { pathname, search } = useLocation();
@@ -113,13 +112,6 @@ export function MainLayout() {
         <div id="conteudo" tabIndex={-1}>
           <Outlet />
         </div>
-        {!staff && (
-          <footer className="page-shell flex flex-wrap justify-center gap-6 text-lunar-wine underline">
-            <Link to="/about">Sobre a loja</Link>
-            <Link to="/contact">Contato e retirada</Link>
-            <a href={whatsapp()}>WhatsApp (22) 98154-2972</a>
-          </footer>
-        )}
       </div>
     </Categories.Provider>
   );

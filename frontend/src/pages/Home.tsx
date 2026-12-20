@@ -43,7 +43,7 @@ const heroSlides = [
 const defaultStoreContent: StoreContent = {
   heroSlides,
   homeSectionEyebrow: "Seleção lunar",
-  homeSectionTitle: "Produtos em destaque",
+  homeSectionTitle: "Ofertas em destaque",
   homeSectionDescription:
     "Velas, kits e cuidados artesanais escolhidos para momentos especiais.",
 };
@@ -188,7 +188,7 @@ export function Home() {
     <main>
       {showHero && (
         <div>
-          <section className="relative flex min-h-[480px] items-center sm:min-h-[clamp(420px,70vh,720px)] overflow-hidden bg-[#100f14] px-6 py-10 text-white sm:px-14">
+          <section className="relative h-[calc(100vh-124px)] min-h-[420px] overflow-hidden bg-[#100f14] px-6 py-10 text-white sm:px-14">
             {activeSlide.fullImage && activeSlide.imageUrl && (
               <img
                 src={getAssetUrl(activeSlide.imageUrl)}
@@ -199,21 +199,21 @@ export function Home() {
                 }
                 sizes="100vw"
                 alt={activeSlide.imageAlt}
-                className="absolute inset-0 h-full w-full object-cover object-[75%_center] sm:object-center"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             )}
 
             {!activeSlide.hideText && (
-              <div className="absolute inset-0 bg-black/35" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(9,9,17,0.10),transparent_36%,rgba(9,9,17,0.18)_100%)]" />
             )}
 
             {!activeSlide.hideText && (
-              <div className="relative z-10 mx-auto flex min-w-0 max-w-2xl pb-10 lg:pb-0 [overflow-wrap:anywhere] flex-col items-center justify-center text-center">
+              <div className="relative z-10 mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
                 <p className="rounded-full border border-[#c99a62] bg-[#f5efe6] px-4 py-2 text-xs font-bold uppercase tracking-[0.22em] text-[#7d1f2d] shadow-[0_10px_24px_rgba(9,9,17,0.16)]">
                   {activeSlide.eyebrow}
                 </p>
 
-                <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-tight text-lunar-light drop-shadow-[0_3px_16px_rgba(9,9,17,0.68)] sm:text-5xl">
+                <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-tight text-[#f5efe6] drop-shadow-[0_3px_16px_rgba(9,9,17,0.68)] sm:text-5xl">
                   {activeSlide.title}
                 </h1>
 
@@ -242,7 +242,7 @@ export function Home() {
                   }
                   sizes="100vw"
                   alt={activeSlide.imageAlt}
-                  className="h-full w-full object-cover object-[75%_center] sm:object-center"
+                  className="h-full w-full object-cover"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle,#2c1b17_0%,#100f14_64%)]">
@@ -260,7 +260,7 @@ export function Home() {
                 <button
                   type="button"
                   onClick={showPreviousSlide}
-                  className="hero-arrow left-0 lg:left-5"
+                  className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/18 text-2xl text-white shadow-lg backdrop-blur transition hover:bg-white hover:text-[#100f14] sm:left-5"
                   aria-label="Imagem anterior"
                 >
                   ‹
@@ -268,12 +268,12 @@ export function Home() {
                 <button
                   type="button"
                   onClick={showNextSlide}
-                  className="hero-arrow right-0 lg:right-5"
+                  className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/18 text-2xl text-white shadow-lg backdrop-blur transition hover:bg-white hover:text-[#100f14] sm:right-5"
                   aria-label="Próxima imagem"
                 >
                   ›
                 </button>
-                <div className="mx-12 flex max-w-full overflow-x-auto lg:absolute lg:bottom-3 lg:left-1/2 lg:mx-0 lg:-translate-x-1/2">
+                <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3">
                   {activeSlides.map((slide, index) => (
                     <button
                       key={index}
@@ -311,16 +311,16 @@ export function Home() {
                   <SectionHeading className="mt-2 break-words text-4xl font-bold tracking-normal text-lunar-ink sm:text-5xl">
                     {sectionTitle}
                   </SectionHeading>
-                  <p className="mt-2 max-w-2xl break-words text-sm text-[#6f6256]">
+                  <p className="mt-2 max-w-2xl text-sm text-[#6f6256]">
                     {sectionDescription}
                   </p>
                 </div>
               </div>
 
-              <label className="min-w-0">
+              <label className="md:hidden">
                 Categoria
                 <select
-                  className="field-control"
+                  className="h-11 w-full rounded border border-[#d8b88f]/70 bg-[#f5efe6] px-4 text-sm text-[#090911] outline-none focus:border-[#c99a62]"
                   value={selectedCategoryId}
                   onChange={(e) => selectCategory(e.target.value)}
                 >
@@ -336,10 +336,10 @@ export function Home() {
           </div>
         </section>
 
-        {loading && <p className="text-[#6f6256]">Carregando produtos...</p>}
+        {loading && <p className="mb-6 rounded border border-[#d8b88f]/60 bg-[#f5efe6]/70 px-4 py-3 text-sm text-[#6f6256]">Carregando produtos...</p>}
 
         {error && (
-          <p className="rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
+          <p className="text-[#6f6256]">{error}</p>
         )}
 
         {!loading && !error && products.length === 0 && (
