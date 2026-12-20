@@ -9,8 +9,6 @@ export function MainLayout() {
   const { pathname, search } = useLocation();
   const staff = pathname.startsWith("/admin");
   const [categories, setCategories] = useState<Category[]>([]);
-  const [categoryError, setCategoryError] = useState(false);
-  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (staff) return;
     let active = true;
@@ -21,9 +19,8 @@ export function MainLayout() {
         const rows = await getCategories();
         if (!active || current !== request) return;
         setCategories(rows);
-        setCategoryError(false);
       } catch {
-        if (active && current === request) setCategoryError(true);
+        // The header has a built-in category fallback for temporary API outages.
       }
     }
     void refresh();
@@ -32,7 +29,7 @@ export function MainLayout() {
       active = false;
       window.removeEventListener("focus", refresh);
     };
-  }, [staff, retry]);
+  }, [staff]);
   useEffect(() => {
     const root = document.getElementById("conteudo")!;
     const update = () => {
@@ -97,18 +94,6 @@ export function MainLayout() {
           Ir ao conteúdo
         </a>
         <Header />
-        {!staff && categoryError && (
-          <div role="alert" className="page-shell text-lunar-wine">
-            Não foi possível atualizar as categorias.{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => setRetry((value) => value + 1)}
-            >
-              Tentar novamente
-            </button>
-          </div>
-        )}
         <div id="conteudo" tabIndex={-1}>
           <Outlet />
         </div>
