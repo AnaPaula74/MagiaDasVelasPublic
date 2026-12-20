@@ -227,7 +227,7 @@ export function Cart() {
         )}
 
         {!loading && !failed && items.length > 0 && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             <div className="space-y-4">
               {items.map((item) => {
                 const hasStockInfo = item.stock !== undefined;
@@ -237,7 +237,7 @@ export function Cart() {
                 return (
                   <article
                     key={item.id}
-                    className="product-card grid grid-cols-1 gap-4 p-4 sm:grid-cols-[8rem_minmax(0,1fr)]"
+                    className="product-card flex flex-col gap-4 p-4 sm:flex-row"
                   >
                     {item.image_url ? (
                       <img
@@ -278,7 +278,7 @@ export function Cart() {
                         )}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                      <div className="mt-4 flex items-center justify-between gap-4">
                         <div className="flex items-center rounded border border-lunar-sand bg-lunar-light/70">
                           <button
                             type="button"

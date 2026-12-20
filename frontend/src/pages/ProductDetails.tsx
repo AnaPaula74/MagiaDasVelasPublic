@@ -207,7 +207,7 @@ function ProductView({ id }: { id?: string }) {
           <img
             src={getAssetUrl(product.image_url)}
             alt={product.name}
-            className="h-[420px] w-full rounded-lg border border-lunar-sand/80 bg-lunar-light object-contain shadow-[0_18px_50px_rgba(9,9,17,0.08)]"
+            className="h-[420px] w-full rounded-lg border border-lunar-sand/80 bg-lunar-light object-cover shadow-[0_18px_50px_rgba(9,9,17,0.08)]"
           />
         ) : (
           <div className="surface-card flex h-[420px] items-center justify-center rounded-lg text-[#6f6256]">
@@ -225,7 +225,7 @@ function ProductView({ id }: { id?: string }) {
           </p>
 
           <div className="mt-6">
-            <strong className="text-3xl text-lunar-wine">
+            <strong className="text-3xl text-lunar-gold">
               {money(product.price)}
             </strong>
           </div>
