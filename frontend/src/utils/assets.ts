@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../services/api";
+
 export function getAssetUrl(path?: string | null) {
   if (!path) {
     return "";
@@ -8,7 +10,7 @@ export function getAssetUrl(path?: string | null) {
   }
 
   if (path.startsWith("/uploads")) {
-    const apiBase = new URL(import.meta.env.VITE_API_URL || "/",window.location.origin).origin;
+    const apiBase = new URL(API_BASE_URL || "/", window.location.origin).origin;
     return `${apiBase}${path}`;
   }
 

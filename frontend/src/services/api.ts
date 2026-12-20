@@ -17,9 +17,17 @@ interface RetryRequestConfig extends AxiosRequestConfig {
   _retry?: boolean;
 }
 
+const PRODUCTION_API_URL = "https://magia-das-velas-api.onrender.com/api/v1";
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+export const API_BASE_URL = import.meta.env.PROD
+  ? configuredApiUrl && !/^https?:\/\/localhost(?::\d+)?(?:\/|$)/i.test(configuredApiUrl)
+    ? configuredApiUrl
+    : PRODUCTION_API_URL
+  : configuredApiUrl || "http://localhost:3000/api/v1";
+
 export const api = axios.create({
   timeout: 15000,
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_BASE_URL,
 });
 
 for (const key of [ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY])
@@ -71,7 +79,7 @@ api.interceptors.response.use(
 
       refreshPromise ??= axios
         .post<RefreshTokenResponse>(
-          `${import.meta.env.VITE_API_URL}/auth/refresh`,
+          `${API_BASE_URL}/auth/refresh`,
           {
             refreshToken,
           },
