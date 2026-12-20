@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify restored repository state
+        run: |
+          test ! -e backend/package.json
+          test ! -d backend/src
+          echo "Backend files are absent in the requested restored state."
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify restored repository state
+        run: |
+          test ! -e frontend/package.json
+          test ! -d frontend/src
+          echo "Frontend files are absent in the requested restored state."
